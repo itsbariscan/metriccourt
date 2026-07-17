@@ -1,0 +1,1 @@
+WP-02: pydantic-settings>=2 (config.py), import-linter>=2 (lint-imports), eval-type-backport (py<3.10 venv compat for X|Y annotations)

@@ -1,0 +1,20 @@
+[importlinter]
+root_package = metriccourt
+
+; Layering (top may import down, never up; "|" siblings are independent and
+; may never import each other):
+;   cli / orchestrator        -> may import across all layers
+;   analysis, diff            -> may import only metriccourt.domain (plus sqlglot)
+;   datahub, report, llm      -> may import metriccourt.domain, never each other
+;   domain                    -> imports nothing from metriccourt
+; Layers in parentheses are optional: they are enforced as soon as the module
+; exists (later packets create them).
+
+[importlinter:contract:layers]
+name = MetricCourt layer boundaries
+type = layers
+layers =
+    (metriccourt.cli)
+    (metriccourt.orchestrator)
+    (metriccourt.analysis) | (metriccourt.diff) | (metriccourt.datahub) | (metriccourt.report) | (metriccourt.llm) | (metriccourt.config)
+    metriccourt.domain
