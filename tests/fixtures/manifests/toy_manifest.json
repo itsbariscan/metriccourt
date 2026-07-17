@@ -1,0 +1,917 @@
+{
+  "metadata": {
+    "dbt_schema_version": "https://schemas.getdbt.com/dbt/manifest/v11.json",
+    "dbt_version": "1.7.0",
+    "project_name": "toy",
+    "adapter_type": "postgres",
+    "vars": {
+      "min_amount": 0
+    }
+  },
+  "nodes": {
+    "model.toy.stg_customers": {
+      "unique_id": "model.toy.stg_customers",
+      "resource_type": "model",
+      "package_name": "toy",
+      "name": "stg_customers",
+      "path": "staging/stg_customers.sql",
+      "original_file_path": "models/staging/stg_customers.sql",
+      "fqn": [
+        "toy",
+        "staging",
+        "stg_customers"
+      ],
+      "database": "warehouse",
+      "schema": "analytics",
+      "relation_name": "\"warehouse\".\"analytics\".\"stg_customers\"",
+      "raw_code": "select * from {{ source('raw', 'customers') }}",
+      "compiled_code": "select * from \"warehouse\".\"raw\".\"customers\"",
+      "depends_on": {
+        "nodes": [
+          "source.toy.raw.customers"
+        ]
+      },
+      "columns": {
+        "customer_id": {
+          "name": "customer_id",
+          "data_type": "integer"
+        },
+        "country_code": {
+          "name": "country_code",
+          "data_type": "text"
+        },
+        "created_at": {
+          "name": "created_at",
+          "data_type": "timestamp"
+        }
+      },
+      "config": {
+        "materialized": "view",
+        "meta": {}
+      },
+      "meta": {
+        "layer": "staging"
+      }
+    },
+    "model.toy.stg_orders": {
+      "unique_id": "model.toy.stg_orders",
+      "resource_type": "model",
+      "package_name": "toy",
+      "name": "stg_orders",
+      "path": "staging/stg_orders.sql",
+      "original_file_path": "models/staging/stg_orders.sql",
+      "fqn": [
+        "toy",
+        "staging",
+        "stg_orders"
+      ],
+      "database": "warehouse",
+      "schema": "analytics",
+      "relation_name": "\"warehouse\".\"analytics\".\"stg_orders\"",
+      "raw_code": "select * from {{ source('raw', 'orders') }}",
+      "compiled_code": "select * from \"warehouse\".\"raw\".\"orders\"",
+      "depends_on": {
+        "nodes": [
+          "source.toy.raw.orders"
+        ]
+      },
+      "columns": {
+        "order_id": {
+          "name": "order_id",
+          "data_type": "integer"
+        },
+        "customer_id": {
+          "name": "customer_id",
+          "data_type": "integer"
+        },
+        "ordered_at": {
+          "name": "ordered_at",
+          "data_type": "timestamp"
+        },
+        "status": {
+          "name": "status",
+          "data_type": "text"
+        }
+      },
+      "config": {
+        "materialized": "view",
+        "meta": {}
+      },
+      "meta": {
+        "layer": "staging"
+      }
+    },
+    "model.toy.stg_payments": {
+      "unique_id": "model.toy.stg_payments",
+      "resource_type": "model",
+      "package_name": "toy",
+      "name": "stg_payments",
+      "path": "staging/stg_payments.sql",
+      "original_file_path": "models/staging/stg_payments.sql",
+      "fqn": [
+        "toy",
+        "staging",
+        "stg_payments"
+      ],
+      "database": "warehouse",
+      "schema": "analytics",
+      "relation_name": "\"warehouse\".\"analytics\".\"stg_payments\"",
+      "raw_code": "select * from {{ source('raw', 'payments') }}",
+      "compiled_code": "select * from \"warehouse\".\"raw\".\"payments\"",
+      "depends_on": {
+        "nodes": [
+          "source.toy.raw.payments"
+        ]
+      },
+      "columns": {
+        "payment_id": {
+          "name": "payment_id",
+          "data_type": "integer"
+        },
+        "order_id": {
+          "name": "order_id",
+          "data_type": "integer"
+        },
+        "amount": {
+          "name": "amount",
+          "data_type": "numeric"
+        },
+        "paid_at": {
+          "name": "paid_at",
+          "data_type": "timestamp"
+        }
+      },
+      "config": {
+        "materialized": "view",
+        "meta": {}
+      },
+      "meta": {
+        "layer": "staging"
+      }
+    },
+    "model.toy.stg_events": {
+      "unique_id": "model.toy.stg_events",
+      "resource_type": "model",
+      "package_name": "toy",
+      "name": "stg_events",
+      "path": "staging/stg_events.sql",
+      "original_file_path": "models/staging/stg_events.sql",
+      "fqn": [
+        "toy",
+        "staging",
+        "stg_events"
+      ],
+      "database": "warehouse",
+      "schema": "analytics",
+      "relation_name": "\"warehouse\".\"analytics\".\"stg_events\"",
+      "raw_code": "select * from {{ source('raw', 'events') }}",
+      "compiled_code": "select * from \"warehouse\".\"raw\".\"events\"",
+      "depends_on": {
+        "nodes": [
+          "source.toy.raw.events"
+        ]
+      },
+      "columns": {
+        "event_id": {
+          "name": "event_id",
+          "data_type": "integer"
+        },
+        "customer_id": {
+          "name": "customer_id",
+          "data_type": "integer"
+        },
+        "event_name": {
+          "name": "event_name",
+          "data_type": "text"
+        },
+        "occurred_at": {
+          "name": "occurred_at",
+          "data_type": "timestamp"
+        }
+      },
+      "config": {
+        "materialized": "view",
+        "meta": {}
+      },
+      "meta": {
+        "layer": "staging"
+      }
+    },
+    "model.toy.mart_revenue": {
+      "unique_id": "model.toy.mart_revenue",
+      "resource_type": "model",
+      "package_name": "toy",
+      "name": "mart_revenue",
+      "path": "marts/mart_revenue.sql",
+      "original_file_path": "models/marts/mart_revenue.sql",
+      "fqn": [
+        "toy",
+        "marts",
+        "mart_revenue"
+      ],
+      "database": "warehouse",
+      "schema": "analytics",
+      "relation_name": "\"warehouse\".\"analytics\".\"mart_revenue\"",
+      "depends_on": {
+        "nodes": [
+          "model.toy.stg_orders",
+          "model.toy.stg_payments"
+        ]
+      },
+      "columns": {
+        "customer_id": {
+          "name": "customer_id",
+          "data_type": "integer"
+        },
+        "metric_value": {
+          "name": "metric_value",
+          "data_type": "numeric"
+        }
+      },
+      "config": {
+        "materialized": "table",
+        "meta": {
+          "owner": "analytics"
+        }
+      },
+      "meta": {
+        "layer": "marts"
+      },
+      "raw_code": "select customer_id, 1 as metric_value from \"warehouse\".\"analytics\".\"stg_orders\" join \"warehouse\".\"analytics\".\"stg_payments\" using (customer_id)",
+      "compiled_code": "select customer_id, 1 as metric_value from \"warehouse\".\"analytics\".\"stg_orders\" join \"warehouse\".\"analytics\".\"stg_payments\" using (customer_id)"
+    },
+    "model.toy.mart_orders_daily": {
+      "unique_id": "model.toy.mart_orders_daily",
+      "resource_type": "model",
+      "package_name": "toy",
+      "name": "mart_orders_daily",
+      "path": "marts/mart_orders_daily.sql",
+      "original_file_path": "models/marts/mart_orders_daily.sql",
+      "fqn": [
+        "toy",
+        "marts",
+        "mart_orders_daily"
+      ],
+      "database": "warehouse",
+      "schema": "analytics",
+      "relation_name": "\"warehouse\".\"analytics\".\"mart_orders_daily\"",
+      "depends_on": {
+        "nodes": [
+          "model.toy.stg_orders"
+        ]
+      },
+      "columns": {
+        "customer_id": {
+          "name": "customer_id",
+          "data_type": "integer"
+        },
+        "metric_value": {
+          "name": "metric_value",
+          "data_type": "numeric"
+        }
+      },
+      "config": {
+        "materialized": "table",
+        "meta": {
+          "owner": "analytics"
+        }
+      },
+      "meta": {
+        "layer": "marts"
+      },
+      "raw_code": "select customer_id, 1 as metric_value from \"warehouse\".\"analytics\".\"stg_orders\"",
+      "compiled_code": "select customer_id, 1 as metric_value from \"warehouse\".\"analytics\".\"stg_orders\""
+    },
+    "model.toy.mart_customer_ltv": {
+      "unique_id": "model.toy.mart_customer_ltv",
+      "resource_type": "model",
+      "package_name": "toy",
+      "name": "mart_customer_ltv",
+      "path": "marts/mart_customer_ltv.sql",
+      "original_file_path": "models/marts/mart_customer_ltv.sql",
+      "fqn": [
+        "toy",
+        "marts",
+        "mart_customer_ltv"
+      ],
+      "database": "warehouse",
+      "schema": "analytics",
+      "relation_name": "\"warehouse\".\"analytics\".\"mart_customer_ltv\"",
+      "depends_on": {
+        "nodes": [
+          "model.toy.stg_customers",
+          "model.toy.stg_payments"
+        ]
+      },
+      "columns": {
+        "customer_id": {
+          "name": "customer_id",
+          "data_type": "integer"
+        },
+        "metric_value": {
+          "name": "metric_value",
+          "data_type": "numeric"
+        }
+      },
+      "config": {
+        "materialized": "table",
+        "meta": {
+          "owner": "analytics"
+        }
+      },
+      "meta": {
+        "layer": "marts"
+      },
+      "raw_code": "select customer_id, 1 as metric_value from \"warehouse\".\"analytics\".\"stg_customers\" join \"warehouse\".\"analytics\".\"stg_payments\" using (customer_id)",
+      "compiled_code": "select customer_id, 1 as metric_value from \"warehouse\".\"analytics\".\"stg_customers\" join \"warehouse\".\"analytics\".\"stg_payments\" using (customer_id)"
+    },
+    "model.toy.mart_churn": {
+      "unique_id": "model.toy.mart_churn",
+      "resource_type": "model",
+      "package_name": "toy",
+      "name": "mart_churn",
+      "path": "marts/mart_churn.sql",
+      "original_file_path": "models/marts/mart_churn.sql",
+      "fqn": [
+        "toy",
+        "marts",
+        "mart_churn"
+      ],
+      "database": "warehouse",
+      "schema": "analytics",
+      "relation_name": "\"warehouse\".\"analytics\".\"mart_churn\"",
+      "depends_on": {
+        "nodes": [
+          "model.toy.stg_customers",
+          "model.toy.stg_events"
+        ]
+      },
+      "columns": {
+        "customer_id": {
+          "name": "customer_id",
+          "data_type": "integer"
+        },
+        "metric_value": {
+          "name": "metric_value",
+          "data_type": "numeric"
+        }
+      },
+      "config": {
+        "materialized": "table",
+        "meta": {
+          "owner": "analytics"
+        }
+      },
+      "meta": {
+        "layer": "marts"
+      },
+      "raw_code": "select customer_id, 1 as metric_value from \"warehouse\".\"analytics\".\"stg_customers\" join \"warehouse\".\"analytics\".\"stg_events\" using (customer_id)",
+      "compiled_code": "select customer_id, 1 as metric_value from \"warehouse\".\"analytics\".\"stg_customers\" join \"warehouse\".\"analytics\".\"stg_events\" using (customer_id)"
+    },
+    "model.toy.mart_arpu": {
+      "unique_id": "model.toy.mart_arpu",
+      "resource_type": "model",
+      "package_name": "toy",
+      "name": "mart_arpu",
+      "path": "marts/mart_arpu.sql",
+      "original_file_path": "models/marts/mart_arpu.sql",
+      "fqn": [
+        "toy",
+        "marts",
+        "mart_arpu"
+      ],
+      "database": "warehouse",
+      "schema": "analytics",
+      "relation_name": "\"warehouse\".\"analytics\".\"mart_arpu\"",
+      "depends_on": {
+        "nodes": [
+          "model.toy.mart_revenue",
+          "model.toy.stg_customers"
+        ]
+      },
+      "columns": {
+        "customer_id": {
+          "name": "customer_id",
+          "data_type": "integer"
+        },
+        "metric_value": {
+          "name": "metric_value",
+          "data_type": "numeric"
+        }
+      },
+      "config": {
+        "materialized": "table",
+        "meta": {
+          "owner": "analytics"
+        }
+      },
+      "meta": {
+        "layer": "marts"
+      },
+      "raw_code": "select customer_id, 1 as metric_value from \"warehouse\".\"analytics\".\"mart_revenue\" join \"warehouse\".\"analytics\".\"stg_customers\" using (customer_id)",
+      "compiled_code": "select customer_id, 1 as metric_value from \"warehouse\".\"analytics\".\"mart_revenue\" join \"warehouse\".\"analytics\".\"stg_customers\" using (customer_id)"
+    },
+    "model.toy.mart_mrr": {
+      "unique_id": "model.toy.mart_mrr",
+      "resource_type": "model",
+      "package_name": "toy",
+      "name": "mart_mrr",
+      "path": "marts/mart_mrr.sql",
+      "original_file_path": "models/marts/mart_mrr.sql",
+      "fqn": [
+        "toy",
+        "marts",
+        "mart_mrr"
+      ],
+      "database": "warehouse",
+      "schema": "analytics",
+      "relation_name": "\"warehouse\".\"analytics\".\"mart_mrr\"",
+      "depends_on": {
+        "nodes": [
+          "model.toy.stg_payments"
+        ]
+      },
+      "columns": {
+        "customer_id": {
+          "name": "customer_id",
+          "data_type": "integer"
+        },
+        "metric_value": {
+          "name": "metric_value",
+          "data_type": "numeric"
+        }
+      },
+      "config": {
+        "materialized": "table",
+        "meta": {
+          "owner": "analytics"
+        }
+      },
+      "meta": {
+        "layer": "marts"
+      },
+      "raw_code": "{{ config(materialized='table') }}\nselect customer_id, sum(amount) as metric_value\nfrom {{ ref('stg_payments') }}\nwhere amount >= {{ var('min_amount') }}\ngroup by 1"
+    },
+    "model.toy.mart_active_users": {
+      "unique_id": "model.toy.mart_active_users",
+      "resource_type": "model",
+      "package_name": "toy",
+      "name": "mart_active_users",
+      "path": "marts/mart_active_users.sql",
+      "original_file_path": "models/marts/mart_active_users.sql",
+      "fqn": [
+        "toy",
+        "marts",
+        "mart_active_users"
+      ],
+      "database": "warehouse",
+      "schema": "analytics",
+      "relation_name": "\"warehouse\".\"analytics\".\"mart_active_users\"",
+      "depends_on": {
+        "nodes": [
+          "model.toy.stg_events"
+        ]
+      },
+      "columns": {
+        "customer_id": {
+          "name": "customer_id",
+          "data_type": "integer"
+        },
+        "metric_value": {
+          "name": "metric_value",
+          "data_type": "numeric"
+        }
+      },
+      "config": {
+        "materialized": "table",
+        "meta": {
+          "owner": "analytics"
+        }
+      },
+      "meta": {
+        "layer": "marts"
+      },
+      "raw_code": "select customer_id, 1 as metric_value from \"warehouse\".\"analytics\".\"stg_events\"",
+      "compiled_code": "select customer_id, 1 as metric_value from \"warehouse\".\"analytics\".\"stg_events\""
+    },
+    "model.toy.mart_retention": {
+      "unique_id": "model.toy.mart_retention",
+      "resource_type": "model",
+      "package_name": "toy",
+      "name": "mart_retention",
+      "path": "marts/mart_retention.sql",
+      "original_file_path": "models/marts/mart_retention.sql",
+      "fqn": [
+        "toy",
+        "marts",
+        "mart_retention"
+      ],
+      "database": "warehouse",
+      "schema": "analytics",
+      "relation_name": "\"warehouse\".\"analytics\".\"mart_retention\"",
+      "depends_on": {
+        "nodes": [
+          "model.toy.stg_events",
+          "model.toy.stg_customers"
+        ]
+      },
+      "columns": {
+        "customer_id": {
+          "name": "customer_id",
+          "data_type": "integer"
+        },
+        "metric_value": {
+          "name": "metric_value",
+          "data_type": "numeric"
+        }
+      },
+      "config": {
+        "materialized": "table",
+        "meta": {
+          "owner": "analytics"
+        }
+      },
+      "meta": {
+        "layer": "marts"
+      },
+      "raw_code": "select customer_id, 1 as metric_value from \"warehouse\".\"analytics\".\"stg_events\" join \"warehouse\".\"analytics\".\"stg_customers\" using (customer_id)",
+      "compiled_code": "select customer_id, 1 as metric_value from \"warehouse\".\"analytics\".\"stg_events\" join \"warehouse\".\"analytics\".\"stg_customers\" using (customer_id)"
+    },
+    "model.toy.mart_conversion": {
+      "unique_id": "model.toy.mart_conversion",
+      "resource_type": "model",
+      "package_name": "toy",
+      "name": "mart_conversion",
+      "path": "marts/mart_conversion.sql",
+      "original_file_path": "models/marts/mart_conversion.sql",
+      "fqn": [
+        "toy",
+        "marts",
+        "mart_conversion"
+      ],
+      "database": "warehouse",
+      "schema": "analytics",
+      "relation_name": "\"warehouse\".\"analytics\".\"mart_conversion\"",
+      "depends_on": {
+        "nodes": [
+          "model.toy.stg_events",
+          "model.toy.stg_orders"
+        ]
+      },
+      "columns": {
+        "customer_id": {
+          "name": "customer_id",
+          "data_type": "integer"
+        },
+        "metric_value": {
+          "name": "metric_value",
+          "data_type": "numeric"
+        }
+      },
+      "config": {
+        "materialized": "table",
+        "meta": {
+          "owner": "analytics"
+        }
+      },
+      "meta": {
+        "layer": "marts"
+      },
+      "raw_code": "select customer_id, 1 as metric_value from \"warehouse\".\"analytics\".\"stg_events\" join \"warehouse\".\"analytics\".\"stg_orders\" using (customer_id)",
+      "compiled_code": "select customer_id, 1 as metric_value from \"warehouse\".\"analytics\".\"stg_events\" join \"warehouse\".\"analytics\".\"stg_orders\" using (customer_id)"
+    },
+    "model.toy.mart_payments_summary": {
+      "unique_id": "model.toy.mart_payments_summary",
+      "resource_type": "model",
+      "package_name": "toy",
+      "name": "mart_payments_summary",
+      "path": "marts/mart_payments_summary.sql",
+      "original_file_path": "models/marts/mart_payments_summary.sql",
+      "fqn": [
+        "toy",
+        "marts",
+        "mart_payments_summary"
+      ],
+      "database": "warehouse",
+      "schema": "analytics",
+      "relation_name": "\"warehouse\".\"analytics\".\"mart_payments_summary\"",
+      "depends_on": {
+        "nodes": [
+          "model.toy.stg_payments",
+          "model.toy.stg_orders"
+        ]
+      },
+      "columns": {
+        "customer_id": {
+          "name": "customer_id",
+          "data_type": "integer"
+        },
+        "metric_value": {
+          "name": "metric_value",
+          "data_type": "numeric"
+        }
+      },
+      "config": {
+        "materialized": "table",
+        "meta": {
+          "owner": "analytics"
+        }
+      },
+      "meta": {
+        "layer": "marts"
+      },
+      "raw_code": "select customer_id, 1 as metric_value from \"warehouse\".\"analytics\".\"stg_payments\" join \"warehouse\".\"analytics\".\"stg_orders\" using (customer_id)",
+      "compiled_code": "select customer_id, 1 as metric_value from \"warehouse\".\"analytics\".\"stg_payments\" join \"warehouse\".\"analytics\".\"stg_orders\" using (customer_id)"
+    },
+    "model.toy.mart_events_funnel": {
+      "unique_id": "model.toy.mart_events_funnel",
+      "resource_type": "model",
+      "package_name": "toy",
+      "name": "mart_events_funnel",
+      "path": "marts/mart_events_funnel.sql",
+      "original_file_path": "models/marts/mart_events_funnel.sql",
+      "fqn": [
+        "toy",
+        "marts",
+        "mart_events_funnel"
+      ],
+      "database": "warehouse",
+      "schema": "analytics",
+      "relation_name": "\"warehouse\".\"analytics\".\"mart_events_funnel\"",
+      "depends_on": {
+        "nodes": [
+          "model.toy.stg_events"
+        ]
+      },
+      "columns": {
+        "customer_id": {
+          "name": "customer_id",
+          "data_type": "integer"
+        },
+        "metric_value": {
+          "name": "metric_value",
+          "data_type": "numeric"
+        }
+      },
+      "config": {
+        "materialized": "table",
+        "meta": {
+          "owner": "analytics"
+        }
+      },
+      "meta": {
+        "layer": "marts"
+      },
+      "raw_code": "select customer_id, 1 as metric_value from \"warehouse\".\"analytics\".\"stg_events\"",
+      "compiled_code": "select customer_id, 1 as metric_value from \"warehouse\".\"analytics\".\"stg_events\""
+    },
+    "model.toy.mart_country_revenue": {
+      "unique_id": "model.toy.mart_country_revenue",
+      "resource_type": "model",
+      "package_name": "toy",
+      "name": "mart_country_revenue",
+      "path": "marts/mart_country_revenue.sql",
+      "original_file_path": "models/marts/mart_country_revenue.sql",
+      "fqn": [
+        "toy",
+        "marts",
+        "mart_country_revenue"
+      ],
+      "database": "warehouse",
+      "schema": "analytics",
+      "relation_name": "\"warehouse\".\"analytics\".\"mart_country_revenue\"",
+      "depends_on": {
+        "nodes": [
+          "model.toy.mart_revenue",
+          "model.toy.stg_customers",
+          "seed.toy.country_codes"
+        ]
+      },
+      "columns": {
+        "customer_id": {
+          "name": "customer_id",
+          "data_type": "integer"
+        },
+        "metric_value": {
+          "name": "metric_value",
+          "data_type": "numeric"
+        }
+      },
+      "config": {
+        "materialized": "table",
+        "meta": {
+          "owner": "analytics"
+        }
+      },
+      "meta": {
+        "layer": "marts"
+      },
+      "raw_code": "select customer_id, 1 as metric_value from \"warehouse\".\"analytics\".\"mart_revenue\" join \"warehouse\".\"analytics\".\"stg_customers\" using (customer_id) join \"warehouse\".\"analytics\".\"country_codes\" using (customer_id)",
+      "compiled_code": "select customer_id, 1 as metric_value from \"warehouse\".\"analytics\".\"mart_revenue\" join \"warehouse\".\"analytics\".\"stg_customers\" using (customer_id) join \"warehouse\".\"analytics\".\"country_codes\" using (customer_id)"
+    },
+    "seed.toy.country_codes": {
+      "unique_id": "seed.toy.country_codes",
+      "resource_type": "seed",
+      "package_name": "toy",
+      "name": "country_codes",
+      "path": "seeds/country_codes.csv",
+      "original_file_path": "seeds/country_codes.csv",
+      "database": "warehouse",
+      "schema": "analytics",
+      "relation_name": "\"warehouse\".\"analytics\".\"country_codes\"",
+      "fqn": [
+        "toy",
+        "country_codes"
+      ],
+      "columns": {
+        "country_code": {
+          "name": "country_code",
+          "data_type": "text"
+        },
+        "country_name": {
+          "name": "country_name",
+          "data_type": "text"
+        }
+      }
+    }
+  },
+  "sources": {
+    "source.toy.raw.customers": {
+      "unique_id": "source.toy.raw.customers",
+      "resource_type": "source",
+      "package_name": "toy",
+      "source_name": "raw",
+      "name": "customers",
+      "identifier": "customers",
+      "database": "warehouse",
+      "schema": "raw",
+      "relation_name": "\"warehouse\".\"raw\".\"customers\"",
+      "columns": {
+        "customer_id": {
+          "name": "customer_id",
+          "data_type": "integer"
+        },
+        "country_code": {
+          "name": "country_code",
+          "data_type": "text"
+        },
+        "created_at": {
+          "name": "created_at",
+          "data_type": "timestamp"
+        }
+      }
+    },
+    "source.toy.raw.orders": {
+      "unique_id": "source.toy.raw.orders",
+      "resource_type": "source",
+      "package_name": "toy",
+      "source_name": "raw",
+      "name": "orders",
+      "identifier": "orders",
+      "database": "warehouse",
+      "schema": "raw",
+      "relation_name": "\"warehouse\".\"raw\".\"orders\"",
+      "columns": {
+        "order_id": {
+          "name": "order_id",
+          "data_type": "integer"
+        },
+        "customer_id": {
+          "name": "customer_id",
+          "data_type": "integer"
+        },
+        "ordered_at": {
+          "name": "ordered_at",
+          "data_type": "timestamp"
+        },
+        "status": {
+          "name": "status",
+          "data_type": "text"
+        }
+      }
+    },
+    "source.toy.raw.payments": {
+      "unique_id": "source.toy.raw.payments",
+      "resource_type": "source",
+      "package_name": "toy",
+      "source_name": "raw",
+      "name": "payments",
+      "identifier": "payments",
+      "database": "warehouse",
+      "schema": "raw",
+      "relation_name": "\"warehouse\".\"raw\".\"payments\"",
+      "columns": {
+        "payment_id": {
+          "name": "payment_id",
+          "data_type": "integer"
+        },
+        "order_id": {
+          "name": "order_id",
+          "data_type": "integer"
+        },
+        "amount": {
+          "name": "amount",
+          "data_type": "numeric"
+        },
+        "paid_at": {
+          "name": "paid_at",
+          "data_type": "timestamp"
+        }
+      }
+    },
+    "source.toy.raw.events": {
+      "unique_id": "source.toy.raw.events",
+      "resource_type": "source",
+      "package_name": "toy",
+      "source_name": "raw",
+      "name": "events",
+      "identifier": "events",
+      "database": "warehouse",
+      "schema": "raw",
+      "relation_name": "\"warehouse\".\"raw\".\"events\"",
+      "columns": {
+        "event_id": {
+          "name": "event_id",
+          "data_type": "integer"
+        },
+        "customer_id": {
+          "name": "customer_id",
+          "data_type": "integer"
+        },
+        "event_name": {
+          "name": "event_name",
+          "data_type": "text"
+        },
+        "occurred_at": {
+          "name": "occurred_at",
+          "data_type": "timestamp"
+        }
+      }
+    }
+  },
+  "parent_map": {
+    "model.toy.stg_customers": [
+      "source.toy.raw.customers"
+    ],
+    "model.toy.stg_orders": [
+      "source.toy.raw.orders"
+    ],
+    "model.toy.stg_payments": [
+      "source.toy.raw.payments"
+    ],
+    "model.toy.stg_events": [
+      "source.toy.raw.events"
+    ],
+    "model.toy.mart_revenue": [
+      "model.toy.stg_orders",
+      "model.toy.stg_payments"
+    ],
+    "model.toy.mart_orders_daily": [
+      "model.toy.stg_orders"
+    ],
+    "model.toy.mart_customer_ltv": [
+      "model.toy.stg_customers",
+      "model.toy.stg_payments"
+    ],
+    "model.toy.mart_churn": [
+      "model.toy.stg_customers",
+      "model.toy.stg_events"
+    ],
+    "model.toy.mart_arpu": [
+      "model.toy.mart_revenue",
+      "model.toy.stg_customers"
+    ],
+    "model.toy.mart_mrr": [
+      "model.toy.stg_payments"
+    ],
+    "model.toy.mart_active_users": [
+      "model.toy.stg_events"
+    ],
+    "model.toy.mart_retention": [
+      "model.toy.stg_events",
+      "model.toy.stg_customers"
+    ],
+    "model.toy.mart_conversion": [
+      "model.toy.stg_events",
+      "model.toy.stg_orders"
+    ],
+    "model.toy.mart_payments_summary": [
+      "model.toy.stg_payments",
+      "model.toy.stg_orders"
+    ],
+    "model.toy.mart_events_funnel": [
+      "model.toy.stg_events"
+    ],
+    "model.toy.mart_country_revenue": [
+      "model.toy.mart_revenue",
+      "model.toy.stg_customers",
+      "seed.toy.country_codes"
+    ],
+    "seed.toy.country_codes": [],
+    "source.toy.raw.customers": [],
+    "source.toy.raw.orders": [],
+    "source.toy.raw.payments": [],
+    "source.toy.raw.events": []
+  },
+  "child_map": {}
+}

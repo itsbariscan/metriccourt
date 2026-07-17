@@ -1,0 +1,113 @@
+{
+  "metadata": {
+    "dbt_schema_version": "https://schemas.getdbt.com/dbt/manifest/v11.json",
+    "dbt_version": "1.5.6",
+    "project_name": "gitlab_snowflake",
+    "adapter_type": "snowflake"
+  },
+  "nodes": {
+    "model.gitlab_snowflake.dim_date": {
+      "unique_id": "model.gitlab_snowflake.dim_date",
+      "resource_type": "model",
+      "package_name": "gitlab_snowflake",
+      "name": "dim_date",
+      "original_file_path": "models/common/dim_date.sql",
+      "fqn": [
+        "gitlab_snowflake",
+        "common",
+        "dim_date"
+      ],
+      "database": "PROD",
+      "schema": "COMMON",
+      "relation_name": "PROD.COMMON.DIM_DATE",
+      "compiled_code": "select date_day, date_actual from PROD.COMMON_PREP.PREP_DATE",
+      "depends_on": {
+        "nodes": [
+          "model.gitlab_snowflake.prep_date"
+        ]
+      },
+      "columns": {
+        "date_day": {
+          "name": "date_day",
+          "data_type": "date"
+        },
+        "date_actual": {
+          "name": "date_actual",
+          "data_type": "date"
+        }
+      }
+    },
+    "model.gitlab_snowflake.prep_date": {
+      "unique_id": "model.gitlab_snowflake.prep_date",
+      "resource_type": "model",
+      "package_name": "gitlab_snowflake",
+      "name": "prep_date",
+      "original_file_path": "models/common_prep/prep_date.sql",
+      "fqn": [
+        "gitlab_snowflake",
+        "common_prep",
+        "prep_date"
+      ],
+      "database": "PROD",
+      "schema": "COMMON_PREP",
+      "relation_name": "PROD.COMMON_PREP.PREP_DATE",
+      "raw_code": "{{ simple_cte([('source_date', 'date_details_source')]) }}\n{% set columns = get_date_columns() %}\nselect {{ columns | join(', ') }} from source_date",
+      "depends_on": {
+        "nodes": [
+          "source.gitlab_snowflake.date.date_details"
+        ]
+      },
+      "columns": {}
+    },
+    "model.gitlab_snowflake.fct_mrr": {
+      "unique_id": "model.gitlab_snowflake.fct_mrr",
+      "resource_type": "model",
+      "package_name": "gitlab_snowflake",
+      "name": "fct_mrr",
+      "original_file_path": "models/marts/fct_mrr.sql",
+      "fqn": [
+        "gitlab_snowflake",
+        "marts",
+        "fct_mrr"
+      ],
+      "database": "PROD",
+      "schema": "RESTRICTED_SAFE_COMMON",
+      "relation_name": null,
+      "raw_code": "select * from {{ ref('dim_date') }}",
+      "depends_on": {
+        "nodes": [
+          "model.gitlab_snowflake.dim_date"
+        ]
+      }
+    }
+  },
+  "sources": {
+    "source.gitlab_snowflake.date.date_details": {
+      "unique_id": "source.gitlab_snowflake.date.date_details",
+      "resource_type": "source",
+      "package_name": "gitlab_snowflake",
+      "source_name": "date",
+      "name": "date_details",
+      "database": "RAW",
+      "schema": "DATE",
+      "relation_name": "RAW.DATE.DATE_DETAILS",
+      "columns": {
+        "date_day": {
+          "name": "date_day",
+          "data_type": "date"
+        }
+      }
+    }
+  },
+  "parent_map": {
+    "model.gitlab_snowflake.dim_date": [
+      "model.gitlab_snowflake.prep_date"
+    ],
+    "model.gitlab_snowflake.prep_date": [
+      "source.gitlab_snowflake.date.date_details"
+    ],
+    "model.gitlab_snowflake.fct_mrr": [
+      "model.gitlab_snowflake.dim_date"
+    ]
+  }
+}
