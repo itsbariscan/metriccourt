@@ -1,0 +1,13 @@
+metriccourt_demo:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('METRICCOURT_PG_HOST', 'localhost') }}"
+      port: "{{ env_var('METRICCOURT_PG_PORT', '5433') | int }}"
+      user: "{{ env_var('METRICCOURT_PG_USER', 'metriccourt') }}"
+      password: "{{ env_var('METRICCOURT_PG_PASSWORD', 'metriccourt') }}"
+      dbname: "{{ env_var('METRICCOURT_PG_DB', 'metriccourt') }}"
+      schema: "{{ env_var('METRICCOURT_PG_SCHEMA', 'analytics') }}"
+      threads: 4
+      connect_timeout: 10

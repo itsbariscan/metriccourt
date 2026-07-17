@@ -1,0 +1,74 @@
+# Expected analyzer findings for the 12 demo mart models (WP-05).
+# Mirror of the `meta.metriccourt` blocks in demo/dbt/models/marts/*/schema.yml.
+# Consumed by the diff-engine gate test; NEVER read by the analyzer itself.
+models:
+  fct_revenue:
+    metric: revenue
+    role: canonical
+    pattern: null
+    reason_codes: []
+  rev_ops:
+    metric: revenue
+    role: divergent
+    pattern: P1_filter_difference
+    reason_codes:
+      - P1_FILTER_MISSING
+  rev_items:
+    metric: revenue
+    role: divergent
+    pattern: P2_join_grain_difference
+    reason_codes:
+      - P2_GRAIN_FANOUT
+  rev_growth:
+    metric: revenue
+    role: divergent
+    pattern: P3_time_column_difference
+    reason_codes:
+      - P3_TIME_COLUMN
+  rev_gross:
+    metric: revenue
+    role: divergent
+    pattern: P4_aggregation_argument_difference
+    reason_codes:
+      - P4_AGG_ARG
+  rev_pay:
+    metric: revenue
+    role: divergent
+    pattern: P5_source_table_difference
+    reason_codes:
+      - P5_SOURCE_DIVERGED
+  fct_active_users:
+    metric: active_users
+    role: canonical
+    pattern: null
+    reason_codes: []
+  au_all:
+    metric: active_users
+    role: divergent
+    pattern: P1_filter_difference
+    reason_codes:
+      - P1_FILTER_MISSING
+  au_evt_join:
+    metric: active_users
+    role: divergent
+    pattern: P2_join_grain_difference
+    reason_codes:
+      - P2_GRAIN_FANOUT
+  au_local:
+    metric: active_users
+    role: divergent
+    pattern: P3_timezone_difference
+    reason_codes:
+      - P3_TIMEZONE
+  au_rows:
+    metric: active_users
+    role: divergent
+    pattern: P4_distinctness_difference
+    reason_codes:
+      - P4_DISTINCTNESS
+  au_events:
+    metric: active_users
+    role: divergent
+    pattern: P5_source_table_difference
+    reason_codes:
+      - P5_SOURCE_DIVERGED

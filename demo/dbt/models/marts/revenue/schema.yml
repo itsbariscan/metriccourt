@@ -1,0 +1,93 @@
+version: 2
+
+models:
+  - name: fct_revenue
+    description: Daily-refreshed monthly net revenue fact used for executive reporting and finance close review.
+    config:
+      tags:
+        - canonical_metric
+    columns:
+      - name: revenue_month
+        description: Calendar month of the revenue total.
+      - name: revenue
+        description: Net revenue recognized in the month.
+
+  - name: rev_ops
+    description: Operational revenue view used by the commerce operations dashboard.
+    config:
+      tags:
+        - planted_divergence
+      meta:
+        metriccourt:
+          metric: revenue
+          pattern: P1_filter_difference
+          expected_reason_code: P1_FILTER_MISSING
+    columns:
+      - name: revenue_month
+        description: Calendar month of the revenue total.
+      - name: revenue
+        description: Revenue recorded in the month.
+
+  - name: rev_items
+    description: Revenue rollup sourced through order line items, used by merchandising analysts.
+    config:
+      tags:
+        - planted_divergence
+      meta:
+        metriccourt:
+          metric: revenue
+          pattern: P2_join_grain_difference
+          expected_reason_code: P2_GRAIN_FANOUT
+    columns:
+      - name: revenue_month
+        description: Calendar month of the revenue total.
+      - name: revenue
+        description: Revenue recorded in the month.
+
+  - name: rev_growth
+    description: Revenue trend view used in the weekly business review deck.
+    config:
+      tags:
+        - planted_divergence
+      meta:
+        metriccourt:
+          metric: revenue
+          pattern: P3_time_column_difference
+          expected_reason_code: P3_TIME_COLUMN
+    columns:
+      - name: revenue_month
+        description: Calendar month of the revenue total.
+      - name: revenue
+        description: Revenue recorded in the month.
+
+  - name: rev_gross
+    description: Gross revenue view used for merchandise performance reporting.
+    config:
+      tags:
+        - planted_divergence
+      meta:
+        metriccourt:
+          metric: revenue
+          pattern: P4_aggregation_argument_difference
+          expected_reason_code: P4_AGG_ARG
+    columns:
+      - name: revenue_month
+        description: Calendar month of the revenue total.
+      - name: revenue
+        description: Revenue recorded in the month.
+
+  - name: rev_pay
+    description: Processor-settled revenue view used by the payments reconciliation workflow.
+    config:
+      tags:
+        - planted_divergence
+      meta:
+        metriccourt:
+          metric: revenue
+          pattern: P5_source_table_difference
+          expected_reason_code: P5_SOURCE_DIVERGED
+    columns:
+      - name: revenue_month
+        description: Calendar month of the revenue total.
+      - name: revenue
+        description: Revenue recorded in the month.

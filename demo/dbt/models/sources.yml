@@ -1,0 +1,21 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: Raw operational tables replicated into the warehouse.
+    tables:
+      - name: orders
+        description: Order header records from the commerce system.
+      - name: order_items
+        description: Line-level order detail records from the commerce system.
+      - name: payments
+        description: Payment transaction records from the payment processor.
+      - name: users
+        description: Customer account records.
+      - name: sessions
+        description: Web and app session records from the tracking pipeline.
+      - name: pageviews
+        description: Pageview records captured during customer sessions.
+      - name: user_activity_events
+        description: Product activity events emitted by client applications.

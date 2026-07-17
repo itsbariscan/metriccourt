@@ -1,0 +1,89 @@
+name: metriccourt_demo
+version: "1.0.0"
+config-version: 2
+
+profile: metriccourt_demo
+
+model-paths:
+  - models
+seed-paths:
+  - seeds
+macro-paths:
+  - macros
+
+clean-targets:
+  - target
+  - dbt_packages
+
+seeds:
+  metriccourt_demo:
+    +schema: raw
+    orders:
+      +column_types:
+        order_id: integer
+        customer_id: integer
+        created_at: timestamp
+        paid_at: timestamp
+        status: varchar
+        is_test_order: boolean
+        deleted_at: timestamp
+        gross_amount: numeric(18,2)
+        net_amount: numeric(18,2)
+        refunded_amount: numeric(18,2)
+    order_items:
+      +column_types:
+        line_item_id: integer
+        order_id: integer
+        product_id: integer
+        quantity: integer
+        unit_price: numeric(18,2)
+        line_amount: numeric(18,2)
+        net_line_amount: numeric(18,2)
+        is_deleted: boolean
+    payments:
+      +column_types:
+        payment_id: integer
+        order_id: integer
+        paid_at: timestamp
+        payment_status: varchar
+        amount: numeric(18,2)
+        refund_amount: numeric(18,2)
+    users:
+      +column_types:
+        user_id: integer
+        created_at: timestamp
+        last_seen_at: timestamp
+        email: varchar
+        is_test_user: boolean
+        deleted_at: timestamp
+        status: varchar
+    sessions:
+      +column_types:
+        session_id: integer
+        user_id: integer
+        started_at: timestamp
+        is_bot: boolean
+        is_deleted: boolean
+    pageviews:
+      +column_types:
+        pageview_id: integer
+        session_id: integer
+        user_id: integer
+        viewed_at: timestamp
+        url: varchar
+    user_activity_events:
+      +column_types:
+        event_id: integer
+        user_id: integer
+        event_at: timestamp
+        event_name: varchar
+        is_test_event: boolean
+
+models:
+  metriccourt_demo:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: analytics
+      +materialized: view

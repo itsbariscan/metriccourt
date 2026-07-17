@@ -1,0 +1,93 @@
+version: 2
+
+models:
+  - name: fct_active_users
+    description: Daily active users fact used for executive product reporting.
+    config:
+      tags:
+        - canonical_metric
+    columns:
+      - name: activity_day
+        description: Calendar day of the active user count.
+      - name: active_users
+        description: Count of distinct qualified users active on the day.
+
+  - name: au_all
+    description: Broad audience activity view used by the traffic overview dashboard.
+    config:
+      tags:
+        - planted_divergence
+      meta:
+        metriccourt:
+          metric: active_users
+          pattern: P1_filter_difference
+          expected_reason_code: P1_FILTER_MISSING
+    columns:
+      - name: activity_day
+        description: Calendar day of the active user count.
+      - name: active_users
+        description: Count of users active on the day.
+
+  - name: au_evt_join
+    description: Engagement-weighted activity view used by product analytics.
+    config:
+      tags:
+        - planted_divergence
+      meta:
+        metriccourt:
+          metric: active_users
+          pattern: P2_join_grain_difference
+          expected_reason_code: P2_GRAIN_FANOUT
+    columns:
+      - name: activity_day
+        description: Calendar day of the active user count.
+      - name: active_users
+        description: Count of users active on the day.
+
+  - name: au_local
+    description: Local-market activity view used by regional business reporting.
+    config:
+      tags:
+        - planted_divergence
+      meta:
+        metriccourt:
+          metric: active_users
+          pattern: P3_timezone_difference
+          expected_reason_code: P3_TIMEZONE
+    columns:
+      - name: activity_day
+        description: Calendar day of the active user count.
+      - name: active_users
+        description: Count of users active on the day.
+
+  - name: au_rows
+    description: Session volume view used by lifecycle marketing operations.
+    config:
+      tags:
+        - planted_divergence
+      meta:
+        metriccourt:
+          metric: active_users
+          pattern: P4_distinctness_difference
+          expected_reason_code: P4_DISTINCTNESS
+    columns:
+      - name: activity_day
+        description: Calendar day of the active user count.
+      - name: active_users
+        description: Count of users active on the day.
+
+  - name: au_events
+    description: Event-sourced activity view used by product instrumentation monitoring.
+    config:
+      tags:
+        - planted_divergence
+      meta:
+        metriccourt:
+          metric: active_users
+          pattern: P5_source_table_difference
+          expected_reason_code: P5_SOURCE_DIVERGED
+    columns:
+      - name: activity_day
+        description: Calendar day of the active user count.
+      - name: active_users
+        description: Count of users active on the day.

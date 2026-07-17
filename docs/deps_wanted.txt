@@ -1,1 +1,2 @@
 WP-02: pydantic-settings>=2 (config.py), import-linter>=2 (lint-imports), eval-type-backport (py<3.10 venv compat for X|Y annotations)
+WP-05: dbt-core>=1.10 + dbt-postgres>=1.9 (build the demo dbt project), psycopg2-binary (integration-test pg client) — present in .venv via bootstrap, not yet in pyproject
