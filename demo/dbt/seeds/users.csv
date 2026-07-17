@@ -1,0 +1,8 @@
+user_id,created_at,last_seen_at,email,is_test_user,deleted_at,status
+101,2024-01-03 00:00:00,2024-02-03 00:00:00,alice@example.com,false,,active
+102,2024-01-10 00:00:00,2024-02-02 00:00:00,bob@example.com,false,,active
+103,2024-02-01 00:00:00,2024-02-02 00:00:00,carol@example.com,false,,active
+104,2024-01-15 00:00:00,2024-02-02 00:00:00,qa-test@example.com,true,,active
+105,2024-01-20 00:00:00,2024-02-02 00:00:00,deleted-user@example.com,false,2024-02-05 00:00:00,active
+106,2024-01-25 00:00:00,2024-02-02 00:00:00,inactive@example.com,false,,inactive
+107,2024-01-28 00:00:00,2024-02-01 00:00:00,frank@example.com,false,,active

@@ -1,0 +1,98 @@
+# Hand-verified headline numbers for all 12 demo mart models (WP-04 seed data).
+# Revenue models: monthly totals. Active-user models: per-day counts.
+# Date keys are quoted so YAML loaders keep them as strings.
+# `verified_by: duckdb` numbers are asserted by tests/unit/test_seed_numbers.py;
+# `verified_by: postgres` numbers (tz-sensitive) require a live Postgres check.
+models:
+  fct_revenue:
+    metric: revenue
+    grain: month
+    verified_by: duckdb
+    numbers:
+      "2024-01": 150
+      "2024-02": 215
+  rev_ops:
+    metric: revenue
+    grain: month
+    verified_by: duckdb
+    numbers:
+      "2024-01": 1120
+      "2024-02": 215
+  rev_items:
+    metric: revenue
+    grain: month
+    verified_by: duckdb
+    numbers:
+      "2024-01": 250
+      "2024-02": 215
+  rev_growth:
+    metric: revenue
+    grain: month
+    verified_by: duckdb
+    numbers:
+      "2024-01": 185
+      "2024-02": 180
+  rev_gross:
+    metric: revenue
+    grain: month
+    verified_by: duckdb
+    numbers:
+      "2024-01": 180
+      "2024-02": 240
+  rev_pay:
+    metric: revenue
+    grain: month
+    verified_by: duckdb
+    numbers:
+      "2024-01": 1055
+      "2024-02": 60
+  fct_active_users:
+    metric: active_users
+    grain: day
+    verified_by: duckdb
+    numbers:
+      "2024-01-31": 2
+      "2024-02-01": 2
+      "2024-02-02": 1
+  au_all:
+    metric: active_users
+    grain: day
+    verified_by: duckdb
+    numbers:
+      "2024-01-31": 2
+      "2024-02-01": 2
+      "2024-02-02": 5
+      "2024-02-03": 1
+  au_evt_join:
+    metric: active_users
+    grain: day
+    verified_by: duckdb
+    numbers:
+      "2024-01-31": 5
+      "2024-02-01": 4
+      "2024-02-02": 2
+  au_local:
+    metric: active_users
+    grain: day
+    verified_by: postgres
+    numbers:
+      "2024-01-31": 3
+      "2024-02-01": 1
+      "2024-02-02": 1
+  au_rows:
+    metric: active_users
+    grain: day
+    verified_by: duckdb
+    numbers:
+      "2024-01-31": 3
+      "2024-02-01": 2
+      "2024-02-02": 1
+  au_events:
+    metric: active_users
+    grain: day
+    verified_by: duckdb
+    numbers:
+      "2024-01-31": 3
+      "2024-02-01": 1
+      "2024-02-02": 2
+      "2024-02-03": 1

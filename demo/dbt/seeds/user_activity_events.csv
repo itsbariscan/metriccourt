@@ -1,0 +1,10 @@
+event_id,user_id,event_at,event_name,is_test_event
+9001,101,2024-01-31 09:00:00,login,false
+9002,104,2024-01-31 10:00:00,login,false
+9003,106,2024-01-31 11:00:00,login,false
+9004,103,2024-02-01 16:00:00,app_open,false
+9005,102,2024-02-01 18:00:00,debug,true
+9006,107,2024-02-02 08:00:00,app_open,false
+9007,106,2024-02-02 08:05:00,app_open,false
+9008,105,2024-02-03 09:00:00,app_open,false
+9009,103,2024-02-02 13:10:00,bot_noise,true
