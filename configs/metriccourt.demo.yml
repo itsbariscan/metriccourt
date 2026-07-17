@@ -1,0 +1,47 @@
+# MetricCourt demo configuration (WP-11).
+# Canonical ids and candidate model lists match the demo dbt project (WP-05)
+# and tests/fixtures/manifests/demo_manifest.json.
+
+version: 1
+dialect: postgres
+
+metrics:
+  revenue:
+    name: revenue
+    owner: data-governance@metriccourt.local
+    canonical_asset_name: fct_revenue
+    canonical_dbt_unique_id: model.metriccourt_demo.fct_revenue
+    grain: month
+    required_filter_concepts:
+      - status
+      - test_account
+      - soft_delete
+      - refund
+    source_assets: []
+    candidates:
+      names:
+        - rev_ops
+        - rev_items
+        - rev_growth
+        - rev_gross
+        - rev_pay
+
+  active_users:
+    name: active_users
+    owner: data-governance@metriccourt.local
+    canonical_asset_name: fct_active_users
+    canonical_dbt_unique_id: model.metriccourt_demo.fct_active_users
+    grain: day
+    required_filter_concepts:
+      - bot
+      - test_account
+      - soft_delete
+      - active_status
+    source_assets: []
+    candidates:
+      names:
+        - au_all
+        - au_evt_join
+        - au_local
+        - au_rows
+        - au_events
