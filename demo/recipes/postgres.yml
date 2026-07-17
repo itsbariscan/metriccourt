@@ -1,0 +1,27 @@
+# DataHub ingestion recipe: demo Postgres warehouse (WP-01).
+# Run from the repo root: datahub ingest -c demo/recipes/postgres.yml
+# platform_instance MUST stay "metriccourt" and MUST match demo/recipes/dbt.yml
+# (both platform_instance and target_platform_instance there) — sibling resolution
+# between dbt nodes and postgres tables silently breaks otherwise.
+source:
+  type: postgres
+  config:
+    host_port: "${METRICCOURT_PG_HOST:-localhost}:${METRICCOURT_PG_PORT:-5433}"
+    database: "${METRICCOURT_PG_DB:-metriccourt}"
+    username: "${METRICCOURT_PG_USER:-metriccourt}"
+    password: "${METRICCOURT_PG_PASSWORD:-metriccourt}"
+    platform_instance: metriccourt
+    env: DEV
+    schema_pattern:
+      allow:
+        - "^raw$"
+        - "^staging$"
+        - "^analytics$"
+    include_tables: true
+    include_views: true
+
+sink:
+  type: datahub-rest
+  config:
+    server: "${DATAHUB_GMS_URL:-http://localhost:8080}"
+    token: "${DATAHUB_TOKEN:-}"

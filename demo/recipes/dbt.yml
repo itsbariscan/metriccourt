@@ -1,0 +1,22 @@
+# DataHub ingestion recipe: demo dbt project (WP-01; dbt project itself lands in WP-05).
+# Run from the repo root: datahub ingest -c demo/recipes/dbt.yml
+# platform_instance AND target_platform_instance MUST be exactly "metriccourt",
+# matching platform_instance in demo/recipes/postgres.yml — this is what siblings
+# the dbt nodes with their postgres datasets; the write-back -> agent loop silently
+# breaks without the exact match.
+source:
+  type: dbt
+  config:
+    # Paths are relative to the directory `datahub ingest` is invoked from (repo root).
+    manifest_path: demo/dbt/target/manifest.json
+    catalog_path: demo/dbt/target/catalog.json
+    target_platform: postgres
+    platform_instance: metriccourt
+    target_platform_instance: metriccourt
+    env: DEV
+
+sink:
+  type: datahub-rest
+  config:
+    server: "${DATAHUB_GMS_URL:-http://localhost:8080}"
+    token: "${DATAHUB_TOKEN:-}"

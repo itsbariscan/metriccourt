@@ -1,0 +1,32 @@
+# MetricCourt demo warehouse (WP-01).
+# Env vars come from the repo-root .env (template: .env.example); every var has a
+# sane default so `docker compose -f demo/docker-compose.yml up -d` works standalone.
+# NOTE: host port defaults to 5433 because 5432 is commonly taken by a local Postgres.
+name: metriccourt
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: metriccourt-postgres
+    environment:
+      POSTGRES_USER: "${METRICCOURT_PG_USER:-metriccourt}"
+      POSTGRES_PASSWORD: "${METRICCOURT_PG_PASSWORD:-metriccourt}"
+      POSTGRES_DB: "${METRICCOURT_PG_DB:-metriccourt}"
+    ports:
+      - "${METRICCOURT_PG_PORT:-5433}:5432"
+    volumes:
+      - metriccourt_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${METRICCOURT_PG_USER:-metriccourt} -d ${METRICCOURT_PG_DB:-metriccourt}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  metriccourt_pgdata:
