@@ -10,3 +10,4 @@ demo/dbt/dbt_packages/
 .DS_Store
 dist/
 demo/dbt/.user.yml
+runs/

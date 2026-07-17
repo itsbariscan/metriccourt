@@ -2,9 +2,12 @@ name: CI
 
 on:
   push:
+  pull_request:
+    types: [labeled]
 
 jobs:
   test-and-lint:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
 
     steps:
@@ -31,3 +34,110 @@ jobs:
 
       - name: Check import layering
         run: lint-imports
+
+  # WP-18: full --no-llm pipeline on the checked-in manifest fixtures — proves
+  # the CLI entry point, the orchestrator wiring, and run_result.json round-trip
+  # on every push without any live service.
+  toy-pipeline:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install package
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+          python -m pip install pydantic-settings
+
+      - name: Run pipeline on the toy manifest fixture (--no-llm)
+        run: |
+          metriccourt run \
+            --metric revenue \
+            --config configs/metriccourt.demo.yml \
+            --manifest tests/fixtures/manifests/toy_manifest.json \
+            --no-llm \
+            --out out/toy
+
+      - name: Run pipeline on the frozen demo manifest fixture (--no-llm)
+        run: |
+          metriccourt run \
+            --metric revenue \
+            --config configs/metriccourt.demo.yml \
+            --manifest tests/fixtures/manifests/demo_manifest.json \
+            --no-llm \
+            --out out/demo
+
+      - name: Validate run_result.json artifacts
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          from metriccourt.domain import RunResult, VerdictStatus
+
+          for out in ("out/toy", "out/demo"):
+              record = Path(out) / "run_result.json"
+              assert record.exists(), f"{record} missing"
+              rr = RunResult.model_validate_json(record.read_text("utf-8"))
+              assert rr.metric_verdict.metric.name == "revenue", out
+              assert rr.llm_used is False, f"{out}: llm_used must be False under --no-llm"
+              print(f"{out}: OK — {len(rr.metric_verdict.asset_verdicts)} verdict(s)")
+
+          # The frozen demo manifest must reproduce the 5 planted divergences.
+          rr = RunResult.model_validate_json(
+              Path("out/demo/run_result.json").read_text("utf-8")
+          )
+          divergent = {
+              av.asset.name
+              for av in rr.metric_verdict.asset_verdicts
+              if av.status == VerdictStatus.DIVERGENT
+          }
+          expected = {"rev_ops", "rev_items", "rev_growth", "rev_gross", "rev_pay"}
+          assert expected <= divergent, f"missing divergences: {expected - divergent}"
+          print("demo manifest divergences: OK —", sorted(divergent))
+          PY
+
+      - name: Re-render report from the saved record
+        run: |
+          metriccourt report --record out/demo/run_result.json --out out/demo_report
+          test -f out/demo_report/index.html
+
+  # WP-18: live-stack integration (DataHub quickstart + demo warehouse) — heavy,
+  # so it only runs when a PR carries the "integration" label.
+  integration:
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.label.name == 'integration'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install package + live-stack tooling
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,datahub]"
+          python -m pip install pydantic-settings dbt-core dbt-postgres psycopg2-binary 'acryl-datahub[dbt,postgres]'
+
+      - name: DataHub quickstart
+        run: datahub docker quickstart
+
+      - name: Demo warehouse up (compose + seed + dbt + ingest)
+        run: bash scripts/demo_up.sh
+
+      - name: Run integration suite
+        run: pytest -m integration tests/integration
