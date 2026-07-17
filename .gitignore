@@ -9,3 +9,4 @@ demo/dbt/dbt_packages/
 *.duckdb
 .DS_Store
 dist/
+demo/dbt/.user.yml
