@@ -1,0 +1,794 @@
+{
+  "run_id": "20260717-163324-revenue",
+  "metric_verdict": {
+    "metric": {
+      "name": "revenue",
+      "owner": "data-governance@metriccourt.local",
+      "canonical_asset_name": "fct_revenue",
+      "canonical_dbt_unique_id": "model.metriccourt_demo.fct_revenue",
+      "grain": "month",
+      "required_filter_concepts": [
+        "status",
+        "test_account",
+        "soft_delete",
+        "refund"
+      ],
+      "source_assets": []
+    },
+    "canonical_asset": {
+      "asset_id": "model.metriccourt_demo.fct_revenue",
+      "name": "fct_revenue",
+      "datahub_urn": null,
+      "dbt_unique_id": "model.metriccourt_demo.fct_revenue",
+      "sql_path": "models/marts/revenue/fct_revenue.sql",
+      "compiled_sql": "with paid_orders as (\n\n    select\n        date_trunc('month', paid_at)::date as revenue_month,\n        net_amount\n    from \"metriccourt\".\"staging\".\"stg_orders\"\n    where status = 'paid'\n      and is_test_order = false\n      and deleted_at is null\n      and refunded_amount = 0\n\n)\n\nselect\n    revenue_month,\n    sum(net_amount) as revenue\nfrom paid_orders\ngroup by revenue_month",
+      "dialect": "postgres",
+      "lineage": {
+        "direct_upstreams": [
+          "model.metriccourt_demo.stg_orders"
+        ],
+        "leaf_sources": [
+          "source.metriccourt_demo.raw.orders"
+        ],
+        "datahub_upstreams": []
+      },
+      "meta": {}
+    },
+    "canonical_semantics": {
+      "asset": {
+        "asset_id": "model.metriccourt_demo.fct_revenue",
+        "name": "fct_revenue",
+        "datahub_urn": null,
+        "dbt_unique_id": "model.metriccourt_demo.fct_revenue",
+        "sql_path": "models/marts/revenue/fct_revenue.sql",
+        "compiled_sql": "with paid_orders as (\n\n    select\n        date_trunc('month', paid_at)::date as revenue_month,\n        net_amount\n    from \"metriccourt\".\"staging\".\"stg_orders\"\n    where status = 'paid'\n      and is_test_order = false\n      and deleted_at is null\n      and refunded_amount = 0\n\n)\n\nselect\n    revenue_month,\n    sum(net_amount) as revenue\nfrom paid_orders\ngroup by revenue_month",
+        "dialect": "postgres",
+        "lineage": {
+          "direct_upstreams": [
+            "model.metriccourt_demo.stg_orders"
+          ],
+          "leaf_sources": [
+            "source.metriccourt_demo.raw.orders"
+          ],
+          "datahub_upstreams": []
+        },
+        "meta": {}
+      },
+      "parse_ok": true,
+      "parse_error": null,
+      "normalized_sql": "SELECT\n  _q_0.revenue_month AS revenue_month,\n  SUM(_q_0.net_amount) AS revenue\nFROM (\n  SELECT\n    CAST(DATE_TRUNC('MONTH', metriccourt_staging_stg_orders.paid_at) AS DATE) AS revenue_month,\n    metriccourt_staging_stg_orders.net_amount AS net_amount\n  FROM metriccourt.staging.stg_orders AS metriccourt_staging_stg_orders\n  WHERE\n    metriccourt_staging_stg_orders.deleted_at IS NULL\n    AND metriccourt_staging_stg_orders.is_test_order = FALSE\n    AND metriccourt_staging_stg_orders.refunded_amount = 0\n    AND metriccourt_staging_stg_orders.status = 'paid'\n) AS _q_0\nGROUP BY\n  _q_0.revenue_month",
+      "source_tables": [
+        "metriccourt.staging.stg_orders"
+      ],
+      "table_aliases": {
+        "metriccourt_staging_stg_orders": "metriccourt.staging.stg_orders",
+        "paid_orders": "_q_0",
+        "stg_orders": "metriccourt.staging.stg_orders"
+      },
+      "joins": [],
+      "filters": [
+        {
+          "key": "metriccourt_staging_stg_orders.deleted_at is null",
+          "concept": "soft_delete",
+          "clause": "where",
+          "raw_sql": "metriccourt_staging_stg_orders.deleted_at IS NULL"
+        },
+        {
+          "key": "metriccourt_staging_stg_orders.is_test_order = false",
+          "concept": "test_account",
+          "clause": "where",
+          "raw_sql": "metriccourt_staging_stg_orders.is_test_order = FALSE"
+        },
+        {
+          "key": "metriccourt_staging_stg_orders.refunded_amount = 0",
+          "concept": "refund",
+          "clause": "where",
+          "raw_sql": "metriccourt_staging_stg_orders.refunded_amount = 0"
+        },
+        {
+          "key": "metriccourt_staging_stg_orders.status = 'paid'",
+          "concept": "status",
+          "clause": "where",
+          "raw_sql": "metriccourt_staging_stg_orders.status = 'paid'"
+        }
+      ],
+      "aggregates": [
+        {
+          "key": "sum:distinct=false:expr=net_amount",
+          "function": "sum",
+          "distinct": false,
+          "expression_key": "net_amount",
+          "expression_raw_sql": "_q_0.net_amount",
+          "output_alias": "revenue",
+          "filter_predicates": []
+        }
+      ],
+      "time_dimensions": [
+        {
+          "key": "paid_at:month:none",
+          "timestamp_column": "paid_at",
+          "grain": "month",
+          "timezone": null,
+          "boundary_predicates": [],
+          "raw_sql": "DATE_TRUNC('MONTH', metriccourt_staging_stg_orders.paid_at)"
+        }
+      ],
+      "group_by_keys": [
+        "_q_0.revenue_month"
+      ],
+      "select_aliases": [
+        "revenue_month",
+        "revenue"
+      ]
+    },
+    "asset_verdicts": [
+      {
+        "asset": {
+          "asset_id": "model.metriccourt_demo.rev_items",
+          "name": "rev_items",
+          "datahub_urn": null,
+          "dbt_unique_id": "model.metriccourt_demo.rev_items",
+          "sql_path": "models/marts/revenue/rev_items.sql",
+          "compiled_sql": "with paid_orders as (\n\n    select\n        order_id,\n        date_trunc('month', paid_at)::date as revenue_month,\n        net_amount\n    from \"metriccourt\".\"staging\".\"stg_orders\"\n    where status = 'paid'\n      and is_test_order = false\n      and deleted_at is null\n      and refunded_amount = 0\n\n)\n\nselect\n    o.revenue_month,\n    sum(o.net_amount) as revenue\nfrom paid_orders as o\njoin \"metriccourt\".\"staging\".\"stg_order_items\" as oi\n    on o.order_id = oi.order_id\nwhere oi.is_deleted = false\ngroup by o.revenue_month",
+          "dialect": "postgres",
+          "lineage": {
+            "direct_upstreams": [
+              "model.metriccourt_demo.stg_order_items",
+              "model.metriccourt_demo.stg_orders"
+            ],
+            "leaf_sources": [
+              "source.metriccourt_demo.raw.order_items",
+              "source.metriccourt_demo.raw.orders"
+            ],
+            "datahub_upstreams": []
+          },
+          "meta": {
+            "metriccourt": {
+              "metric": "revenue",
+              "pattern": "P2_join_grain_difference",
+              "expected_reason_code": "P2_GRAIN_FANOUT"
+            }
+          }
+        },
+        "status": "divergent",
+        "findings": [
+          {
+            "finding_id": "p2_grain_fanout-3232689548d05762",
+            "pattern": "P2_join_grain_difference",
+            "reason_code": "P2_GRAIN_FANOUT",
+            "severity": "high",
+            "confidence": "proven",
+            "canonical_asset_id": "model.metriccourt_demo.fct_revenue",
+            "candidate_asset_id": "model.metriccourt_demo.rev_items",
+            "canonical_fragment": null,
+            "candidate_fragment": "JOIN metriccourt.staging.stg_order_items AS metriccourt_staging_stg_order_items ON _q_0.order_id = metriccourt_staging_stg_order_items.order_id",
+            "canonical_lines": null,
+            "candidate_lines": [
+              19,
+              20
+            ],
+            "details": {
+              "join_key": "inner:_q_0->metriccourt.staging.stg_order_items:on=_q_0.order_id = metriccourt_staging_stg_order_items.order_id",
+              "right_relation": "metriccourt.staging.stg_order_items",
+              "cardinality": "fanout_risk",
+              "vulnerable_aggregate": "sum:distinct=false:expr=net_amount",
+              "canonical_equivalent_join": null
+            },
+            "deterministic_summary": "Candidate joins fan-out relation 'stg_order_items' absent from the canonical, and aggregates with SUM(_q_0.net_amount) without restoring the grain — rows can multiply the measure.",
+            "narration": null
+          },
+          {
+            "finding_id": "p1_filter_extra-23cb0449e5e906fa",
+            "pattern": "P1_filter_difference",
+            "reason_code": "P1_FILTER_EXTRA",
+            "severity": "medium",
+            "confidence": "proven",
+            "canonical_asset_id": "model.metriccourt_demo.fct_revenue",
+            "candidate_asset_id": "model.metriccourt_demo.rev_items",
+            "canonical_fragment": null,
+            "candidate_fragment": "metriccourt_staging_stg_order_items.is_deleted = FALSE",
+            "canonical_lines": null,
+            "candidate_lines": [
+              21,
+              21
+            ],
+            "details": {
+              "concept": "soft_delete",
+              "clause": "where",
+              "predicate_key": "metriccourt_staging_stg_order_items.is_deleted = false"
+            },
+            "deterministic_summary": "Candidate adds a filter absent from the canonical: `metriccourt_staging_stg_order_items.is_deleted = FALSE` (concept: soft_delete).",
+            "narration": null
+          }
+        ],
+        "unknown_reason": null
+      },
+      {
+        "asset": {
+          "asset_id": "model.metriccourt_demo.rev_growth",
+          "name": "rev_growth",
+          "datahub_urn": null,
+          "dbt_unique_id": "model.metriccourt_demo.rev_growth",
+          "sql_path": "models/marts/revenue/rev_growth.sql",
+          "compiled_sql": "with paid_orders as (\n\n    select\n        date_trunc('month', created_at)::date as revenue_month,\n        net_amount\n    from \"metriccourt\".\"staging\".\"stg_orders\"\n    where status = 'paid'\n      and is_test_order = false\n      and deleted_at is null\n      and refunded_amount = 0\n\n)\n\nselect\n    revenue_month,\n    sum(net_amount) as revenue\nfrom paid_orders\ngroup by revenue_month",
+          "dialect": "postgres",
+          "lineage": {
+            "direct_upstreams": [
+              "model.metriccourt_demo.stg_orders"
+            ],
+            "leaf_sources": [
+              "source.metriccourt_demo.raw.orders"
+            ],
+            "datahub_upstreams": []
+          },
+          "meta": {
+            "metriccourt": {
+              "metric": "revenue",
+              "pattern": "P3_time_column_difference",
+              "expected_reason_code": "P3_TIME_COLUMN"
+            }
+          }
+        },
+        "status": "divergent",
+        "findings": [
+          {
+            "finding_id": "p3_time_column-43443ccf201c49eb",
+            "pattern": "P3_time_window_difference",
+            "reason_code": "P3_TIME_COLUMN",
+            "severity": "high",
+            "confidence": "proven",
+            "canonical_asset_id": "model.metriccourt_demo.fct_revenue",
+            "candidate_asset_id": "model.metriccourt_demo.rev_growth",
+            "canonical_fragment": "DATE_TRUNC('MONTH', metriccourt_staging_stg_orders.paid_at)",
+            "candidate_fragment": "DATE_TRUNC('MONTH', metriccourt_staging_stg_orders.created_at)",
+            "canonical_lines": [
+              4,
+              4
+            ],
+            "candidate_lines": [
+              4,
+              4
+            ],
+            "details": {
+              "canonical_column": "paid_at",
+              "candidate_column": "created_at"
+            },
+            "deterministic_summary": "Candidate buckets time by 'created_at' — canonical uses 'paid_at'.",
+            "narration": null
+          }
+        ],
+        "unknown_reason": null
+      },
+      {
+        "asset": {
+          "asset_id": "model.metriccourt_demo.rev_ops",
+          "name": "rev_ops",
+          "datahub_urn": null,
+          "dbt_unique_id": "model.metriccourt_demo.rev_ops",
+          "sql_path": "models/marts/revenue/rev_ops.sql",
+          "compiled_sql": "with settled_orders as (\n\n    select\n        date_trunc('month', paid_at)::date as revenue_month,\n        net_amount\n    from \"metriccourt\".\"staging\".\"stg_orders\"\n    where status in ('paid', 'refunded')\n      and deleted_at is null\n\n)\n\nselect\n    revenue_month,\n    sum(net_amount) as revenue\nfrom settled_orders\ngroup by revenue_month",
+          "dialect": "postgres",
+          "lineage": {
+            "direct_upstreams": [
+              "model.metriccourt_demo.stg_orders"
+            ],
+            "leaf_sources": [
+              "source.metriccourt_demo.raw.orders"
+            ],
+            "datahub_upstreams": []
+          },
+          "meta": {
+            "metriccourt": {
+              "metric": "revenue",
+              "pattern": "P1_filter_difference",
+              "expected_reason_code": "P1_FILTER_MISSING"
+            }
+          }
+        },
+        "status": "divergent",
+        "findings": [
+          {
+            "finding_id": "p1_filter_missing-cb2ef506f3445d00",
+            "pattern": "P1_filter_difference",
+            "reason_code": "P1_FILTER_MISSING",
+            "severity": "high",
+            "confidence": "proven",
+            "canonical_asset_id": "model.metriccourt_demo.fct_revenue",
+            "candidate_asset_id": "model.metriccourt_demo.rev_ops",
+            "canonical_fragment": "metriccourt_staging_stg_orders.is_test_order = FALSE",
+            "candidate_fragment": null,
+            "canonical_lines": [
+              8,
+              8
+            ],
+            "candidate_lines": null,
+            "details": {
+              "concept": "test_account",
+              "clause": "where",
+              "predicate_key": "metriccourt_staging_stg_orders.is_test_order = false"
+            },
+            "deterministic_summary": "Candidate is missing the canonical filter `metriccourt_staging_stg_orders.is_test_order = FALSE` (concept: test_account).",
+            "narration": null
+          },
+          {
+            "finding_id": "p1_filter_missing-f2efff2bf1e12864",
+            "pattern": "P1_filter_difference",
+            "reason_code": "P1_FILTER_MISSING",
+            "severity": "high",
+            "confidence": "proven",
+            "canonical_asset_id": "model.metriccourt_demo.fct_revenue",
+            "candidate_asset_id": "model.metriccourt_demo.rev_ops",
+            "canonical_fragment": "metriccourt_staging_stg_orders.refunded_amount = 0",
+            "candidate_fragment": null,
+            "canonical_lines": [
+              10,
+              10
+            ],
+            "candidate_lines": null,
+            "details": {
+              "concept": "refund",
+              "clause": "where",
+              "predicate_key": "metriccourt_staging_stg_orders.refunded_amount = 0"
+            },
+            "deterministic_summary": "Candidate is missing the canonical filter `metriccourt_staging_stg_orders.refunded_amount = 0` (concept: refund).",
+            "narration": null
+          },
+          {
+            "finding_id": "p1_filter_missing-e0619796a2421786",
+            "pattern": "P1_filter_difference",
+            "reason_code": "P1_FILTER_MISSING",
+            "severity": "high",
+            "confidence": "proven",
+            "canonical_asset_id": "model.metriccourt_demo.fct_revenue",
+            "candidate_asset_id": "model.metriccourt_demo.rev_ops",
+            "canonical_fragment": "metriccourt_staging_stg_orders.status = 'paid'",
+            "candidate_fragment": null,
+            "canonical_lines": [
+              7,
+              7
+            ],
+            "candidate_lines": null,
+            "details": {
+              "concept": "status",
+              "clause": "where",
+              "predicate_key": "metriccourt_staging_stg_orders.status = 'paid'"
+            },
+            "deterministic_summary": "Candidate is missing the canonical filter `metriccourt_staging_stg_orders.status = 'paid'` (concept: status).",
+            "narration": null
+          },
+          {
+            "finding_id": "p1_filter_extra-a2696e23cb9be8db",
+            "pattern": "P1_filter_difference",
+            "reason_code": "P1_FILTER_EXTRA",
+            "severity": "medium",
+            "confidence": "proven",
+            "canonical_asset_id": "model.metriccourt_demo.fct_revenue",
+            "candidate_asset_id": "model.metriccourt_demo.rev_ops",
+            "canonical_fragment": null,
+            "candidate_fragment": "metriccourt_staging_stg_orders.status IN ('paid', 'refunded')",
+            "canonical_lines": null,
+            "candidate_lines": [
+              7,
+              7
+            ],
+            "details": {
+              "concept": "status",
+              "clause": "where",
+              "predicate_key": "metriccourt_staging_stg_orders.status in ('paid', 'refunded')"
+            },
+            "deterministic_summary": "Candidate adds a filter absent from the canonical: `metriccourt_staging_stg_orders.status IN ('paid', 'refunded')` (concept: status).",
+            "narration": null
+          }
+        ],
+        "unknown_reason": null
+      },
+      {
+        "asset": {
+          "asset_id": "model.metriccourt_demo.rev_pay",
+          "name": "rev_pay",
+          "datahub_urn": null,
+          "dbt_unique_id": "model.metriccourt_demo.rev_pay",
+          "sql_path": "models/marts/revenue/rev_pay.sql",
+          "compiled_sql": "with settled_payments as (\n\n    select\n        date_trunc('month', paid_at)::date as revenue_month,\n        amount\n    from \"metriccourt\".\"staging\".\"stg_payments\"\n    where payment_status = 'paid'\n      and refund_amount = 0\n\n)\n\nselect\n    revenue_month,\n    sum(amount) as revenue\nfrom settled_payments\ngroup by revenue_month",
+          "dialect": "postgres",
+          "lineage": {
+            "direct_upstreams": [
+              "model.metriccourt_demo.stg_payments"
+            ],
+            "leaf_sources": [
+              "source.metriccourt_demo.raw.payments"
+            ],
+            "datahub_upstreams": []
+          },
+          "meta": {
+            "metriccourt": {
+              "metric": "revenue",
+              "pattern": "P5_source_table_difference",
+              "expected_reason_code": "P5_SOURCE_DIVERGED"
+            }
+          }
+        },
+        "status": "divergent",
+        "findings": [
+          {
+            "finding_id": "p5_source_diverged-7cc13dbc1e5b90a2",
+            "pattern": "P5_source_table_difference",
+            "reason_code": "P5_SOURCE_DIVERGED",
+            "severity": "high",
+            "confidence": "proven",
+            "canonical_asset_id": "model.metriccourt_demo.fct_revenue",
+            "candidate_asset_id": "model.metriccourt_demo.rev_pay",
+            "canonical_fragment": "metriccourt.staging.stg_orders",
+            "candidate_fragment": "metriccourt.staging.stg_payments",
+            "canonical_lines": [
+              6,
+              6
+            ],
+            "candidate_lines": [
+              6,
+              6
+            ],
+            "details": {
+              "canonical_sources": [
+                "source.metriccourt_demo.raw.orders"
+              ],
+              "candidate_sources": [
+                "source.metriccourt_demo.raw.payments"
+              ],
+              "canonical_resolution": "leaf_sources",
+              "candidate_resolution": "leaf_sources"
+            },
+            "deterministic_summary": "Candidate reads from a disjoint source set (payments) — canonical reads from orders; no shared leaf source.",
+            "narration": null
+          },
+          {
+            "finding_id": "p1_filter_missing-2da030a26c8df60e",
+            "pattern": "P1_filter_difference",
+            "reason_code": "P1_FILTER_MISSING",
+            "severity": "high",
+            "confidence": "proven",
+            "canonical_asset_id": "model.metriccourt_demo.fct_revenue",
+            "candidate_asset_id": "model.metriccourt_demo.rev_pay",
+            "canonical_fragment": "metriccourt_staging_stg_orders.deleted_at IS NULL",
+            "candidate_fragment": null,
+            "canonical_lines": [
+              9,
+              9
+            ],
+            "candidate_lines": null,
+            "details": {
+              "concept": "soft_delete",
+              "clause": "where",
+              "predicate_key": "metriccourt_staging_stg_orders.deleted_at is null"
+            },
+            "deterministic_summary": "Candidate is missing the canonical filter `metriccourt_staging_stg_orders.deleted_at IS NULL` (concept: soft_delete).",
+            "narration": null
+          },
+          {
+            "finding_id": "p1_filter_missing-9e52db97e6021a88",
+            "pattern": "P1_filter_difference",
+            "reason_code": "P1_FILTER_MISSING",
+            "severity": "high",
+            "confidence": "proven",
+            "canonical_asset_id": "model.metriccourt_demo.fct_revenue",
+            "candidate_asset_id": "model.metriccourt_demo.rev_pay",
+            "canonical_fragment": "metriccourt_staging_stg_orders.is_test_order = FALSE",
+            "candidate_fragment": null,
+            "canonical_lines": [
+              8,
+              8
+            ],
+            "candidate_lines": null,
+            "details": {
+              "concept": "test_account",
+              "clause": "where",
+              "predicate_key": "metriccourt_staging_stg_orders.is_test_order = false"
+            },
+            "deterministic_summary": "Candidate is missing the canonical filter `metriccourt_staging_stg_orders.is_test_order = FALSE` (concept: test_account).",
+            "narration": null
+          },
+          {
+            "finding_id": "p1_filter_missing-db879320aa136fe5",
+            "pattern": "P1_filter_difference",
+            "reason_code": "P1_FILTER_MISSING",
+            "severity": "high",
+            "confidence": "proven",
+            "canonical_asset_id": "model.metriccourt_demo.fct_revenue",
+            "candidate_asset_id": "model.metriccourt_demo.rev_pay",
+            "canonical_fragment": "metriccourt_staging_stg_orders.refunded_amount = 0",
+            "candidate_fragment": null,
+            "canonical_lines": [
+              10,
+              10
+            ],
+            "candidate_lines": null,
+            "details": {
+              "concept": "refund",
+              "clause": "where",
+              "predicate_key": "metriccourt_staging_stg_orders.refunded_amount = 0"
+            },
+            "deterministic_summary": "Candidate is missing the canonical filter `metriccourt_staging_stg_orders.refunded_amount = 0` (concept: refund).",
+            "narration": null
+          },
+          {
+            "finding_id": "p1_filter_missing-8625b362233fa9d7",
+            "pattern": "P1_filter_difference",
+            "reason_code": "P1_FILTER_MISSING",
+            "severity": "high",
+            "confidence": "proven",
+            "canonical_asset_id": "model.metriccourt_demo.fct_revenue",
+            "candidate_asset_id": "model.metriccourt_demo.rev_pay",
+            "canonical_fragment": "metriccourt_staging_stg_orders.status = 'paid'",
+            "candidate_fragment": null,
+            "canonical_lines": [
+              7,
+              7
+            ],
+            "candidate_lines": null,
+            "details": {
+              "concept": "status",
+              "clause": "where",
+              "predicate_key": "metriccourt_staging_stg_orders.status = 'paid'"
+            },
+            "deterministic_summary": "Candidate is missing the canonical filter `metriccourt_staging_stg_orders.status = 'paid'` (concept: status).",
+            "narration": null
+          },
+          {
+            "finding_id": "p1_filter_extra-750d1b8e97abd236",
+            "pattern": "P1_filter_difference",
+            "reason_code": "P1_FILTER_EXTRA",
+            "severity": "medium",
+            "confidence": "proven",
+            "canonical_asset_id": "model.metriccourt_demo.fct_revenue",
+            "candidate_asset_id": "model.metriccourt_demo.rev_pay",
+            "canonical_fragment": null,
+            "candidate_fragment": "metriccourt_staging_stg_payments.payment_status = 'paid'",
+            "canonical_lines": null,
+            "candidate_lines": [
+              7,
+              7
+            ],
+            "details": {
+              "concept": "status",
+              "clause": "where",
+              "predicate_key": "metriccourt_staging_stg_payments.payment_status = 'paid'"
+            },
+            "deterministic_summary": "Candidate adds a filter absent from the canonical: `metriccourt_staging_stg_payments.payment_status = 'paid'` (concept: status).",
+            "narration": null
+          },
+          {
+            "finding_id": "p1_filter_extra-956a4982f49d53c6",
+            "pattern": "P1_filter_difference",
+            "reason_code": "P1_FILTER_EXTRA",
+            "severity": "medium",
+            "confidence": "proven",
+            "canonical_asset_id": "model.metriccourt_demo.fct_revenue",
+            "candidate_asset_id": "model.metriccourt_demo.rev_pay",
+            "canonical_fragment": null,
+            "candidate_fragment": "metriccourt_staging_stg_payments.refund_amount = 0",
+            "canonical_lines": null,
+            "candidate_lines": [
+              8,
+              8
+            ],
+            "details": {
+              "concept": "refund",
+              "clause": "where",
+              "predicate_key": "metriccourt_staging_stg_payments.refund_amount = 0"
+            },
+            "deterministic_summary": "Candidate adds a filter absent from the canonical: `metriccourt_staging_stg_payments.refund_amount = 0` (concept: refund).",
+            "narration": null
+          },
+          {
+            "finding_id": "p4_agg_arg-88ce47bbeb0673f7",
+            "pattern": "P4_aggregation_difference",
+            "reason_code": "P4_AGG_ARG",
+            "severity": "high",
+            "confidence": "proven",
+            "canonical_asset_id": "model.metriccourt_demo.fct_revenue",
+            "candidate_asset_id": "model.metriccourt_demo.rev_pay",
+            "canonical_fragment": "SUM(_q_0.net_amount)",
+            "candidate_fragment": "SUM(_q_0.amount)",
+            "canonical_lines": [
+              16,
+              16
+            ],
+            "candidate_lines": [
+              14,
+              14
+            ],
+            "details": {
+              "canonical_aggregate": "sum:distinct=false:expr=net_amount",
+              "candidate_aggregate": "sum:distinct=false:expr=amount",
+              "canonical_expression": "net_amount",
+              "candidate_expression": "amount"
+            },
+            "deterministic_summary": "Aggregate argument differs: canonical SUM(_q_0.net_amount) vs candidate SUM(_q_0.amount).",
+            "narration": null
+          }
+        ],
+        "unknown_reason": null
+      },
+      {
+        "asset": {
+          "asset_id": "model.metriccourt_demo.rev_gross",
+          "name": "rev_gross",
+          "datahub_urn": null,
+          "dbt_unique_id": "model.metriccourt_demo.rev_gross",
+          "sql_path": "models/marts/revenue/rev_gross.sql",
+          "compiled_sql": "with paid_orders as (\n\n    select\n        date_trunc('month', paid_at)::date as revenue_month,\n        gross_amount\n    from \"metriccourt\".\"staging\".\"stg_orders\"\n    where status = 'paid'\n      and is_test_order = false\n      and deleted_at is null\n      and refunded_amount = 0\n\n)\n\nselect\n    revenue_month,\n    sum(gross_amount) as revenue\nfrom paid_orders\ngroup by revenue_month",
+          "dialect": "postgres",
+          "lineage": {
+            "direct_upstreams": [
+              "model.metriccourt_demo.stg_orders"
+            ],
+            "leaf_sources": [
+              "source.metriccourt_demo.raw.orders"
+            ],
+            "datahub_upstreams": []
+          },
+          "meta": {
+            "metriccourt": {
+              "metric": "revenue",
+              "pattern": "P4_aggregation_argument_difference",
+              "expected_reason_code": "P4_AGG_ARG"
+            }
+          }
+        },
+        "status": "divergent",
+        "findings": [
+          {
+            "finding_id": "p4_agg_arg-b0456d561c746b8a",
+            "pattern": "P4_aggregation_difference",
+            "reason_code": "P4_AGG_ARG",
+            "severity": "high",
+            "confidence": "proven",
+            "canonical_asset_id": "model.metriccourt_demo.fct_revenue",
+            "candidate_asset_id": "model.metriccourt_demo.rev_gross",
+            "canonical_fragment": "SUM(_q_0.net_amount)",
+            "candidate_fragment": "SUM(_q_0.gross_amount)",
+            "canonical_lines": [
+              16,
+              16
+            ],
+            "candidate_lines": [
+              16,
+              16
+            ],
+            "details": {
+              "canonical_aggregate": "sum:distinct=false:expr=net_amount",
+              "candidate_aggregate": "sum:distinct=false:expr=gross_amount",
+              "canonical_expression": "net_amount",
+              "candidate_expression": "gross_amount"
+            },
+            "deterministic_summary": "Aggregate argument differs: canonical SUM(_q_0.net_amount) vs candidate SUM(_q_0.gross_amount).",
+            "narration": null
+          }
+        ],
+        "unknown_reason": null
+      }
+    ],
+    "canonical_definition_markdown": "# Canonical definition: `revenue`\n\n- **Owner:** data-governance@metriccourt.local\n- **Canonical dbt unique_id:** `model.metriccourt_demo.fct_revenue`\n- **Canonical asset name:** `fct_revenue`\n- **Grain:** month\n- **Required filter concepts:** status, test_account, soft_delete, refund\n- **Source assets:** _Derived from canonical dbt lineage_\n\n## Canonical SQL\n\n```sql\nwith paid_orders as (\n\n    select\n        date_trunc('month', paid_at)::date as revenue_month,\n        net_amount\n    from \"metriccourt\".\"staging\".\"stg_orders\"\n    where status = 'paid'\n      and is_test_order = false\n      and deleted_at is null\n      and refunded_amount = 0\n\n)\n\nselect\n    revenue_month,\n    sum(net_amount) as revenue\nfrom paid_orders\ngroup by revenue_month\n```\n",
+    "canonical_sql": "with paid_orders as (\n\n    select\n        date_trunc('month', paid_at)::date as revenue_month,\n        net_amount\n    from \"metriccourt\".\"staging\".\"stg_orders\"\n    where status = 'paid'\n      and is_test_order = false\n      and deleted_at is null\n      and refunded_amount = 0\n\n)\n\nselect\n    revenue_month,\n    sum(net_amount) as revenue\nfrom paid_orders\ngroup by revenue_month"
+  },
+  "execution_samples": [
+    {
+      "asset_id": "model.metriccourt_demo.fct_revenue",
+      "columns": [
+        "month",
+        "revenue"
+      ],
+      "rows": [
+        [
+          "2024-01",
+          150
+        ],
+        [
+          "2024-02",
+          215
+        ]
+      ],
+      "delta_vs_canonical": "seed-verified (duckdb)",
+      "error": null
+    },
+    {
+      "asset_id": "model.metriccourt_demo.rev_ops",
+      "columns": [
+        "month",
+        "revenue"
+      ],
+      "rows": [
+        [
+          "2024-01",
+          1120
+        ],
+        [
+          "2024-02",
+          215
+        ]
+      ],
+      "delta_vs_canonical": "seed-verified (duckdb)",
+      "error": null
+    },
+    {
+      "asset_id": "model.metriccourt_demo.rev_items",
+      "columns": [
+        "month",
+        "revenue"
+      ],
+      "rows": [
+        [
+          "2024-01",
+          250
+        ],
+        [
+          "2024-02",
+          215
+        ]
+      ],
+      "delta_vs_canonical": "seed-verified (duckdb)",
+      "error": null
+    },
+    {
+      "asset_id": "model.metriccourt_demo.rev_growth",
+      "columns": [
+        "month",
+        "revenue"
+      ],
+      "rows": [
+        [
+          "2024-01",
+          185
+        ],
+        [
+          "2024-02",
+          180
+        ]
+      ],
+      "delta_vs_canonical": "seed-verified (duckdb)",
+      "error": null
+    },
+    {
+      "asset_id": "model.metriccourt_demo.rev_gross",
+      "columns": [
+        "month",
+        "revenue"
+      ],
+      "rows": [
+        [
+          "2024-01",
+          180
+        ],
+        [
+          "2024-02",
+          240
+        ]
+      ],
+      "delta_vs_canonical": "seed-verified (duckdb)",
+      "error": null
+    },
+    {
+      "asset_id": "model.metriccourt_demo.rev_pay",
+      "columns": [
+        "month",
+        "revenue"
+      ],
+      "rows": [
+        [
+          "2024-01",
+          1055
+        ],
+        [
+          "2024-02",
+          60
+        ]
+      ],
+      "delta_vs_canonical": "seed-verified (duckdb)",
+      "error": null
+    }
+  ],
+  "datahub_writeback": null,
+  "analytics_agent": null,
+  "llm_used": false,
+  "generated_at": "2026-07-17T16:33:24.023834Z"
+}
