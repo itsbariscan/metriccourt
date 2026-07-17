@@ -133,7 +133,7 @@ GMS `v1.5.0.6`) is the catalog; Postgres 16 is the demo warehouse; the Analytics
 `langchain` with an OpenAI-compatible LLM (`anthropic/claude-sonnet-5` via OpenRouter).
 
 ## Field 7 — Try it out / links
-- **Code repository:** `https://github.com/bcscorp/metriccourt`
+- **Code repository:** `https://github.com/itsbariscan/metriccourt`
 - **License:** Apache License 2.0 (see `LICENSE` in repo) ✅
 - **Live demo URL:** none — MetricCourt is a local/CLI tool; reproduce via the repo README + demo
   scripts (`scripts/setup_datahub.sh`, `scripts/demo_up.sh`).
