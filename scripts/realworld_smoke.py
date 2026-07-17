@@ -120,6 +120,7 @@ def run_smoke(
     bailout_reasons: Counter[str] = Counter()
     crash_classes: Counter[str] = Counter()
     examples: dict[str, list[dict]] = defaultdict(list)
+    parse_ok_partial = 0
 
     def note(category: str, asset_id: str, detail: str) -> None:
         if len(examples[category]) < max_examples:
@@ -150,6 +151,13 @@ def run_smoke(
                 note(f"bailout:{label}", asset.asset_id, result.reason)
             else:
                 counts["parse_ok"] += 1
+                # Honesty note: a model that only normalized after degrading on
+                # an incomplete schema is parse-ok but lower-trust. Tracked
+                # alongside parse_ok (a sub-count, not its own bucket) so the
+                # counts still partition models one-to-one.
+                if getattr(result, "confidence", "full") == "partial":
+                    parse_ok_partial += 1
+                    note("parse_ok_partial", asset.asset_id, result.normalized_sql)
         except Exception as exc:  # the taxonomy net — never escapes
             crash_class = type(exc).__name__
             counts[f"crash:{crash_class}"] += 1
@@ -162,6 +170,7 @@ def run_smoke(
             )
 
     stats["counts"] = dict(counts)
+    stats["parse_ok_partial"] = parse_ok_partial
     stats["bailout_reasons"] = dict(bailout_reasons)
     stats["crash_classes"] = dict(crash_classes)
     stats["examples"] = {k: v for k, v in examples.items()}
@@ -169,6 +178,7 @@ def run_smoke(
     total = stats["models_seen"]
     if total:
         stats["pct_parse_ok"] = round(100.0 * counts["parse_ok"] / total, 2)
+        stats["pct_parse_ok_partial"] = round(100.0 * parse_ok_partial / total, 2)
         stats["pct_bailout"] = round(
             100.0 * sum(v for k, v in counts.items() if k.startswith("bailout:")) / total, 2
         )
@@ -189,7 +199,13 @@ def render_markdown(stats: dict) -> str:
     if "manifest_error" in stats:
         lines.append(f"- MANIFEST ERROR: `{stats['manifest_error']}`")
         return "\n".join(lines) + "\n"
-    for key in ("pct_parse_ok", "pct_bailout", "pct_unrenderable", "pct_crash"):
+    for key in (
+        "pct_parse_ok",
+        "pct_parse_ok_partial",
+        "pct_bailout",
+        "pct_unrenderable",
+        "pct_crash",
+    ):
         if key in stats:
             lines.append(f"- {key}: **{stats[key]}%**")
     lines += ["", "## Counts", ""]
