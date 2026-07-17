@@ -1,0 +1,75 @@
+{
+  "aggregates": [
+    {
+      "distinct": true,
+      "expression_key": "user_id",
+      "expression_raw_sql": "_q_0.user_id",
+      "filter_predicates": [],
+      "function": "count",
+      "key": "count:distinct=true:expr=user_id",
+      "output_alias": "active_users"
+    }
+  ],
+  "asset": {
+    "asset_id": "model.metriccourt_demo.au_events",
+    "compiled_sql": "with product_events as (\n\n    select\n        event_at::date as activity_day,\n        user_id\n    from \"metriccourt\".\"staging\".\"stg_user_activity_events\"\n    where is_test_event = false\n\n)\n\nselect\n    activity_day,\n    count(distinct user_id) as active_users\nfrom product_events\ngroup by activity_day",
+    "datahub_urn": null,
+    "dbt_unique_id": "model.metriccourt_demo.au_events",
+    "dialect": "postgres",
+    "lineage": {
+      "datahub_upstreams": [],
+      "direct_upstreams": [
+        "model.metriccourt_demo.stg_user_activity_events"
+      ],
+      "leaf_sources": [
+        "source.metriccourt_demo.raw.user_activity_events"
+      ]
+    },
+    "meta": {
+      "metriccourt": {
+        "expected_reason_code": "P5_SOURCE_DIVERGED",
+        "metric": "active_users",
+        "pattern": "P5_source_table_difference"
+      }
+    },
+    "name": "au_events",
+    "sql_path": "models/marts/active_users/au_events.sql"
+  },
+  "filters": [
+    {
+      "clause": "where",
+      "concept": "test_account",
+      "key": "metriccourt_staging_stg_user_activity_events.is_test_event = false",
+      "raw_sql": "metriccourt_staging_stg_user_activity_events.is_test_event = FALSE"
+    }
+  ],
+  "group_by_keys": [
+    "_q_0.activity_day"
+  ],
+  "joins": [],
+  "normalized_sql": "SELECT\n  _q_0.activity_day AS activity_day,\n  COUNT(DISTINCT _q_0.user_id) AS active_users\nFROM (\n  SELECT\n    CAST(metriccourt_staging_stg_user_activity_events.event_at AS DATE) AS activity_day,\n    metriccourt_staging_stg_user_activity_events.user_id AS user_id\n  FROM metriccourt.staging.stg_user_activity_events AS metriccourt_staging_stg_user_activity_events\n  WHERE\n    metriccourt_staging_stg_user_activity_events.is_test_event = FALSE\n) AS _q_0\nGROUP BY\n  _q_0.activity_day",
+  "parse_error": null,
+  "parse_ok": true,
+  "select_aliases": [
+    "activity_day",
+    "active_users"
+  ],
+  "source_tables": [
+    "metriccourt.staging.stg_user_activity_events"
+  ],
+  "table_aliases": {
+    "metriccourt_staging_stg_user_activity_events": "metriccourt.staging.stg_user_activity_events",
+    "product_events": "_q_0",
+    "stg_user_activity_events": "metriccourt.staging.stg_user_activity_events"
+  },
+  "time_dimensions": [
+    {
+      "boundary_predicates": [],
+      "grain": "day",
+      "key": "event_at:day:none",
+      "raw_sql": "CAST(metriccourt_staging_stg_user_activity_events.event_at AS DATE)",
+      "timestamp_column": "event_at",
+      "timezone": null
+    }
+  ]
+}

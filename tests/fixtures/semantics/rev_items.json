@@ -1,0 +1,116 @@
+{
+  "aggregates": [
+    {
+      "distinct": false,
+      "expression_key": "net_amount",
+      "expression_raw_sql": "_q_0.net_amount",
+      "filter_predicates": [],
+      "function": "sum",
+      "key": "sum:distinct=false:expr=net_amount",
+      "output_alias": "revenue"
+    }
+  ],
+  "asset": {
+    "asset_id": "model.metriccourt_demo.rev_items",
+    "compiled_sql": "with paid_orders as (\n\n    select\n        order_id,\n        date_trunc('month', paid_at)::date as revenue_month,\n        net_amount\n    from \"metriccourt\".\"staging\".\"stg_orders\"\n    where status = 'paid'\n      and is_test_order = false\n      and deleted_at is null\n      and refunded_amount = 0\n\n)\n\nselect\n    o.revenue_month,\n    sum(o.net_amount) as revenue\nfrom paid_orders as o\njoin \"metriccourt\".\"staging\".\"stg_order_items\" as oi\n    on o.order_id = oi.order_id\nwhere oi.is_deleted = false\ngroup by o.revenue_month",
+    "datahub_urn": null,
+    "dbt_unique_id": "model.metriccourt_demo.rev_items",
+    "dialect": "postgres",
+    "lineage": {
+      "datahub_upstreams": [],
+      "direct_upstreams": [
+        "model.metriccourt_demo.stg_order_items",
+        "model.metriccourt_demo.stg_orders"
+      ],
+      "leaf_sources": [
+        "source.metriccourt_demo.raw.order_items",
+        "source.metriccourt_demo.raw.orders"
+      ]
+    },
+    "meta": {
+      "metriccourt": {
+        "expected_reason_code": "P2_GRAIN_FANOUT",
+        "metric": "revenue",
+        "pattern": "P2_join_grain_difference"
+      }
+    },
+    "name": "rev_items",
+    "sql_path": "models/marts/revenue/rev_items.sql"
+  },
+  "filters": [
+    {
+      "clause": "where",
+      "concept": "soft_delete",
+      "key": "metriccourt_staging_stg_order_items.is_deleted = false",
+      "raw_sql": "metriccourt_staging_stg_order_items.is_deleted = FALSE"
+    },
+    {
+      "clause": "where",
+      "concept": "soft_delete",
+      "key": "metriccourt_staging_stg_orders.deleted_at is null",
+      "raw_sql": "metriccourt_staging_stg_orders.deleted_at IS NULL"
+    },
+    {
+      "clause": "where",
+      "concept": "test_account",
+      "key": "metriccourt_staging_stg_orders.is_test_order = false",
+      "raw_sql": "metriccourt_staging_stg_orders.is_test_order = FALSE"
+    },
+    {
+      "clause": "where",
+      "concept": "refund",
+      "key": "metriccourt_staging_stg_orders.refunded_amount = 0",
+      "raw_sql": "metriccourt_staging_stg_orders.refunded_amount = 0"
+    },
+    {
+      "clause": "where",
+      "concept": "status",
+      "key": "metriccourt_staging_stg_orders.status = 'paid'",
+      "raw_sql": "metriccourt_staging_stg_orders.status = 'paid'"
+    }
+  ],
+  "group_by_keys": [
+    "_q_0.revenue_month"
+  ],
+  "joins": [
+    {
+      "cardinality": "fanout_risk",
+      "condition_keys": [
+        "_q_0.order_id = metriccourt_staging_stg_order_items.order_id"
+      ],
+      "join_type": "inner",
+      "key": "inner:_q_0->metriccourt.staging.stg_order_items:on=_q_0.order_id = metriccourt_staging_stg_order_items.order_id",
+      "left_ref": "_q_0",
+      "raw_sql": "JOIN metriccourt.staging.stg_order_items AS metriccourt_staging_stg_order_items ON _q_0.order_id = metriccourt_staging_stg_order_items.order_id",
+      "right_ref": "metriccourt.staging.stg_order_items"
+    }
+  ],
+  "normalized_sql": "SELECT\n  _q_0.revenue_month AS revenue_month,\n  SUM(_q_0.net_amount) AS revenue\nFROM (\n  SELECT\n    metriccourt_staging_stg_orders.order_id AS order_id,\n    CAST(DATE_TRUNC('MONTH', metriccourt_staging_stg_orders.paid_at) AS DATE) AS revenue_month,\n    metriccourt_staging_stg_orders.net_amount AS net_amount\n  FROM metriccourt.staging.stg_orders AS metriccourt_staging_stg_orders\n  WHERE\n    metriccourt_staging_stg_orders.deleted_at IS NULL\n    AND metriccourt_staging_stg_orders.is_test_order = FALSE\n    AND metriccourt_staging_stg_orders.refunded_amount = 0\n    AND metriccourt_staging_stg_orders.status = 'paid'\n) AS _q_0\nJOIN metriccourt.staging.stg_order_items AS metriccourt_staging_stg_order_items\n  ON _q_0.order_id = metriccourt_staging_stg_order_items.order_id\nWHERE\n  metriccourt_staging_stg_order_items.is_deleted = FALSE\nGROUP BY\n  _q_0.revenue_month",
+  "parse_error": null,
+  "parse_ok": true,
+  "select_aliases": [
+    "revenue_month",
+    "revenue"
+  ],
+  "source_tables": [
+    "metriccourt.staging.stg_order_items",
+    "metriccourt.staging.stg_orders"
+  ],
+  "table_aliases": {
+    "metriccourt_staging_stg_order_items": "metriccourt.staging.stg_order_items",
+    "metriccourt_staging_stg_orders": "metriccourt.staging.stg_orders",
+    "o": "_q_0",
+    "oi": "metriccourt.staging.stg_order_items",
+    "stg_orders": "metriccourt.staging.stg_orders"
+  },
+  "time_dimensions": [
+    {
+      "boundary_predicates": [],
+      "grain": "month",
+      "key": "paid_at:month:none",
+      "raw_sql": "DATE_TRUNC('MONTH', metriccourt_staging_stg_orders.paid_at)",
+      "timestamp_column": "paid_at",
+      "timezone": null
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "aggregates": [
+    {
+      "distinct": false,
+      "expression_key": "amount",
+      "expression_raw_sql": "_q_0.amount",
+      "filter_predicates": [],
+      "function": "sum",
+      "key": "sum:distinct=false:expr=amount",
+      "output_alias": "revenue"
+    }
+  ],
+  "asset": {
+    "asset_id": "model.metriccourt_demo.rev_pay",
+    "compiled_sql": "with settled_payments as (\n\n    select\n        date_trunc('month', paid_at)::date as revenue_month,\n        amount\n    from \"metriccourt\".\"staging\".\"stg_payments\"\n    where payment_status = 'paid'\n      and refund_amount = 0\n\n)\n\nselect\n    revenue_month,\n    sum(amount) as revenue\nfrom settled_payments\ngroup by revenue_month",
+    "datahub_urn": null,
+    "dbt_unique_id": "model.metriccourt_demo.rev_pay",
+    "dialect": "postgres",
+    "lineage": {
+      "datahub_upstreams": [],
+      "direct_upstreams": [
+        "model.metriccourt_demo.stg_payments"
+      ],
+      "leaf_sources": [
+        "source.metriccourt_demo.raw.payments"
+      ]
+    },
+    "meta": {
+      "metriccourt": {
+        "expected_reason_code": "P5_SOURCE_DIVERGED",
+        "metric": "revenue",
+        "pattern": "P5_source_table_difference"
+      }
+    },
+    "name": "rev_pay",
+    "sql_path": "models/marts/revenue/rev_pay.sql"
+  },
+  "filters": [
+    {
+      "clause": "where",
+      "concept": "status",
+      "key": "metriccourt_staging_stg_payments.payment_status = 'paid'",
+      "raw_sql": "metriccourt_staging_stg_payments.payment_status = 'paid'"
+    },
+    {
+      "clause": "where",
+      "concept": "refund",
+      "key": "metriccourt_staging_stg_payments.refund_amount = 0",
+      "raw_sql": "metriccourt_staging_stg_payments.refund_amount = 0"
+    }
+  ],
+  "group_by_keys": [
+    "_q_0.revenue_month"
+  ],
+  "joins": [],
+  "normalized_sql": "SELECT\n  _q_0.revenue_month AS revenue_month,\n  SUM(_q_0.amount) AS revenue\nFROM (\n  SELECT\n    CAST(DATE_TRUNC('MONTH', metriccourt_staging_stg_payments.paid_at) AS DATE) AS revenue_month,\n    metriccourt_staging_stg_payments.amount AS amount\n  FROM metriccourt.staging.stg_payments AS metriccourt_staging_stg_payments\n  WHERE\n    metriccourt_staging_stg_payments.payment_status = 'paid'\n    AND metriccourt_staging_stg_payments.refund_amount = 0\n) AS _q_0\nGROUP BY\n  _q_0.revenue_month",
+  "parse_error": null,
+  "parse_ok": true,
+  "select_aliases": [
+    "revenue_month",
+    "revenue"
+  ],
+  "source_tables": [
+    "metriccourt.staging.stg_payments"
+  ],
+  "table_aliases": {
+    "metriccourt_staging_stg_payments": "metriccourt.staging.stg_payments",
+    "settled_payments": "_q_0",
+    "stg_payments": "metriccourt.staging.stg_payments"
+  },
+  "time_dimensions": [
+    {
+      "boundary_predicates": [],
+      "grain": "month",
+      "key": "paid_at:month:none",
+      "raw_sql": "DATE_TRUNC('MONTH', metriccourt_staging_stg_payments.paid_at)",
+      "timestamp_column": "paid_at",
+      "timezone": null
+    }
+  ]
+}

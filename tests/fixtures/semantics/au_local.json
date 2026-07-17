@@ -1,0 +1,116 @@
+{
+  "aggregates": [
+    {
+      "distinct": true,
+      "expression_key": "user_id",
+      "expression_raw_sql": "_q_0.user_id",
+      "filter_predicates": [],
+      "function": "count",
+      "key": "count:distinct=true:expr=user_id",
+      "output_alias": "active_users"
+    }
+  ],
+  "asset": {
+    "asset_id": "model.metriccourt_demo.au_local",
+    "compiled_sql": "with qualified_sessions as (\n\n    select\n        (s.started_at at time zone 'America/New_York')::date as activity_day,\n        s.user_id\n    from \"metriccourt\".\"staging\".\"stg_sessions\" as s\n    join \"metriccourt\".\"staging\".\"stg_users\" as u\n        on s.user_id = u.user_id\n    where s.is_bot = false\n      and s.is_deleted = false\n      and u.is_test_user = false\n      and u.deleted_at is null\n      and u.status = 'active'\n\n)\n\nselect\n    activity_day,\n    count(distinct user_id) as active_users\nfrom qualified_sessions\ngroup by activity_day",
+    "datahub_urn": null,
+    "dbt_unique_id": "model.metriccourt_demo.au_local",
+    "dialect": "postgres",
+    "lineage": {
+      "datahub_upstreams": [],
+      "direct_upstreams": [
+        "model.metriccourt_demo.stg_sessions",
+        "model.metriccourt_demo.stg_users"
+      ],
+      "leaf_sources": [
+        "source.metriccourt_demo.raw.sessions",
+        "source.metriccourt_demo.raw.users"
+      ]
+    },
+    "meta": {
+      "metriccourt": {
+        "expected_reason_code": "P3_TIMEZONE",
+        "metric": "active_users",
+        "pattern": "P3_timezone_difference"
+      }
+    },
+    "name": "au_local",
+    "sql_path": "models/marts/active_users/au_local.sql"
+  },
+  "filters": [
+    {
+      "clause": "where",
+      "concept": "bot",
+      "key": "metriccourt_staging_stg_sessions.is_bot = false",
+      "raw_sql": "metriccourt_staging_stg_sessions.is_bot = FALSE"
+    },
+    {
+      "clause": "where",
+      "concept": "soft_delete",
+      "key": "metriccourt_staging_stg_sessions.is_deleted = false",
+      "raw_sql": "metriccourt_staging_stg_sessions.is_deleted = FALSE"
+    },
+    {
+      "clause": "where",
+      "concept": "soft_delete",
+      "key": "metriccourt_staging_stg_users.deleted_at is null",
+      "raw_sql": "metriccourt_staging_stg_users.deleted_at IS NULL"
+    },
+    {
+      "clause": "where",
+      "concept": "test_account",
+      "key": "metriccourt_staging_stg_users.is_test_user = false",
+      "raw_sql": "metriccourt_staging_stg_users.is_test_user = FALSE"
+    },
+    {
+      "clause": "where",
+      "concept": "status",
+      "key": "metriccourt_staging_stg_users.status = 'active'",
+      "raw_sql": "metriccourt_staging_stg_users.status = 'active'"
+    }
+  ],
+  "group_by_keys": [
+    "_q_0.activity_day"
+  ],
+  "joins": [
+    {
+      "cardinality": "many_to_one",
+      "condition_keys": [
+        "metriccourt_staging_stg_sessions.user_id = metriccourt_staging_stg_users.user_id"
+      ],
+      "join_type": "inner",
+      "key": "inner:metriccourt.staging.stg_sessions->metriccourt.staging.stg_users:on=metriccourt_staging_stg_sessions.user_id = metriccourt_staging_stg_users.user_id",
+      "left_ref": "metriccourt.staging.stg_sessions",
+      "raw_sql": "JOIN metriccourt.staging.stg_users AS metriccourt_staging_stg_users ON metriccourt_staging_stg_sessions.user_id = metriccourt_staging_stg_users.user_id",
+      "right_ref": "metriccourt.staging.stg_users"
+    }
+  ],
+  "normalized_sql": "SELECT\n  _q_0.activity_day AS activity_day,\n  COUNT(DISTINCT _q_0.user_id) AS active_users\nFROM (\n  SELECT\n    CAST(metriccourt_staging_stg_sessions.started_at AT TIME ZONE 'America/New_York' AS DATE) AS activity_day,\n    metriccourt_staging_stg_sessions.user_id AS user_id\n  FROM metriccourt.staging.stg_sessions AS metriccourt_staging_stg_sessions\n  JOIN metriccourt.staging.stg_users AS metriccourt_staging_stg_users\n    ON metriccourt_staging_stg_sessions.user_id = metriccourt_staging_stg_users.user_id\n  WHERE\n    metriccourt_staging_stg_sessions.is_bot = FALSE\n    AND metriccourt_staging_stg_sessions.is_deleted = FALSE\n    AND metriccourt_staging_stg_users.deleted_at IS NULL\n    AND metriccourt_staging_stg_users.is_test_user = FALSE\n    AND metriccourt_staging_stg_users.status = 'active'\n) AS _q_0\nGROUP BY\n  _q_0.activity_day",
+  "parse_error": null,
+  "parse_ok": true,
+  "select_aliases": [
+    "activity_day",
+    "active_users"
+  ],
+  "source_tables": [
+    "metriccourt.staging.stg_sessions",
+    "metriccourt.staging.stg_users"
+  ],
+  "table_aliases": {
+    "metriccourt_staging_stg_sessions": "metriccourt.staging.stg_sessions",
+    "metriccourt_staging_stg_users": "metriccourt.staging.stg_users",
+    "qualified_sessions": "_q_0",
+    "s": "metriccourt.staging.stg_sessions",
+    "u": "metriccourt.staging.stg_users"
+  },
+  "time_dimensions": [
+    {
+      "boundary_predicates": [],
+      "grain": "day",
+      "key": "started_at:day:America/New_York",
+      "raw_sql": "CAST(metriccourt_staging_stg_sessions.started_at AT TIME ZONE 'America/New_York' AS DATE)",
+      "timestamp_column": "started_at",
+      "timezone": "America/New_York"
+    }
+  ]
+}

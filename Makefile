@@ -6,6 +6,6 @@ test:
 lint:
 	lint-imports
 
-# Placeholder: later packets extend this to regenerate golden files.
+# Rebuild golden fixtures from frozen inputs (extended by later packets).
 regen-goldens:
-	@echo "regen-goldens: nothing to regenerate yet (extended by later packets)"
+	PYTHONPATH=src python -c "import runpy; runpy.run_path('tests/unit/test_semantics_extract.py')['regen_goldens']()"
