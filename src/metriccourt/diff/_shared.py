@@ -1,6 +1,6 @@
 """Shared helpers for the deterministic diff rules.
 
-Pure module: ``metriccourt.domain`` + ``metriccourt.analysis`` + stdlib.
+Pure module: ``metriccourt.domain`` + ``metriccourt.diff.fragments`` + stdlib.
 Every rule builds its findings through :func:`build_finding` so that
 finding ids are stable hashes and line spans are attributed uniformly.
 """
@@ -10,7 +10,7 @@ from __future__ import annotations
 import hashlib
 from typing import Any, Literal
 
-from metriccourt.analysis.fragments import match_fragment_lines
+from metriccourt.diff.fragments import match_fragment_lines
 from metriccourt.domain import (
     AggregateFact,
     DiffFinding,

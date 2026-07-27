@@ -15,7 +15,7 @@ from typing import Any
 import pytest
 
 from metriccourt.analysis.extract import extract_semantics
-from metriccourt.analysis.semantics import TableProfile
+from metriccourt.domain import TableProfile
 from metriccourt.domain import MetricAsset, SqlSemantics
 from metriccourt.sources.dbt_manifest import load_assets
 

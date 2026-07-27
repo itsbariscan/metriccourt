@@ -18,7 +18,6 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING
 
-from metriccourt.analysis.semantics import TableProfile
 from metriccourt.diff._shared import (
     aggregate_sql,
     base_name,
@@ -31,6 +30,7 @@ from metriccourt.domain import (
     JoinFact,
     ReasonCode,
     SqlSemantics,
+    TableProfile,
 )
 
 if TYPE_CHECKING:  # pragma: no cover - typing only, avoids a runtime cycle

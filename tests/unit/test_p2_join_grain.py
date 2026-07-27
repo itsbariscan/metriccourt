@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from diff_builders import agg, context, join, semantics
-from metriccourt.analysis.semantics import TableProfile
+from metriccourt.domain import TableProfile
 from metriccourt.diff import p2_join_grain
 from metriccourt.domain import ReasonCode
 

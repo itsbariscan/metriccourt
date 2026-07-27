@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from metriccourt.analysis.semantics import TableProfile
+from metriccourt.domain import TableProfile
 from metriccourt.diff.engine import DiffContext
 from metriccourt.domain import (
     AggregateFact,

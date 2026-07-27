@@ -169,6 +169,22 @@ class SqlSemantics(BaseModel):
     select_aliases: tuple[str, ...]
 
 
+class TableProfile(BaseModel):
+    """Uniqueness facts about a relation.
+
+    ``unique_keys`` holds column-name tuples, each proven unique (typically by
+    a dbt ``unique`` test). ``source`` records where the proof came from.
+    Produced by the analysis layer, consumed by the diff layer, so it lives in
+    ``domain`` (the two are independent siblings and share only via this layer).
+    """
+
+    model_config = ConfigDict(frozen=True)
+
+    relation: str
+    unique_keys: tuple[tuple[str, ...], ...]
+    source: Literal["dbt_tests", "schema_meta", "naming_heuristic"]
+
+
 class DiffFinding(BaseModel):
     """A deterministic divergence finding between canonical and candidate SQL."""
 

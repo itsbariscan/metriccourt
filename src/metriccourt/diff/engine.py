@@ -12,12 +12,12 @@ from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict
 
-from metriccourt.analysis.semantics import TableProfile
 from metriccourt.domain import (
     AssetVerdict,
     DiffFinding,
     MetricSpec,
     SqlSemantics,
+    TableProfile,
     VerdictStatus,
 )
 

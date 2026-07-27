@@ -2,32 +2,17 @@
 
 Pure module: ``metriccourt.domain`` + stdlib only.
 
-Provides :class:`TableProfile` (uniqueness knowledge about a relation, used
-for join-cardinality proofs) and :func:`classify_filter_concept` (maps a
-normalized predicate to a coarse business-filter concept).
+Provides :func:`classify_filter_concept` (maps a normalized predicate to a
+coarse business-filter concept). The shared :class:`~metriccourt.domain.TableProfile`
+type lives in ``metriccourt.domain`` so the analysis and diff layers can share it.
 """
 
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
-from typing import Literal
 
 # noqa: F401 — imported to assert the dependency contract of this pure module.
 import metriccourt.domain  # noqa: F401
-
-
-@dataclass(frozen=True)
-class TableProfile:
-    """Uniqueness facts about a relation.
-
-    ``unique_keys`` holds column-name tuples, each proven unique (typically by
-    a dbt ``unique`` test). ``source`` records where the proof came from.
-    """
-
-    relation: str
-    unique_keys: tuple[tuple[str, ...], ...]
-    source: Literal["dbt_tests", "schema_meta", "naming_heuristic"]
 
 
 _STRING_LITERAL_RE = re.compile(r"'(?:''|[^'])*'")

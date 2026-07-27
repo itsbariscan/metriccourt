@@ -17,13 +17,14 @@ import re
 from sqlglot import exp
 
 from metriccourt.analysis.normalize import BailOut, normalize
-from metriccourt.analysis.semantics import TableProfile, classify_filter_concept
+from metriccourt.analysis.semantics import classify_filter_concept
 from metriccourt.domain import (
     AggregateFact,
     JoinFact,
     MetricAsset,
     PredicateFact,
     SqlSemantics,
+    TableProfile,
     TimeFact,
 )
 

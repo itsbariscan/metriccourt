@@ -20,7 +20,6 @@ from typing import Any
 import yaml
 
 from metriccourt.analysis.extract import extract_semantics
-from metriccourt.analysis.semantics import TableProfile
 from metriccourt.diff.engine import DiffContext, compare_asset_to_canonical
 from metriccourt.domain import (
     AgentResult,
@@ -31,6 +30,7 @@ from metriccourt.domain import (
     MetricSpec,
     MetricVerdict,
     RunResult,
+    TableProfile,
 )
 from metriccourt.sources.dbt_manifest import load_assets
 from metriccourt.util.logging import get_logger

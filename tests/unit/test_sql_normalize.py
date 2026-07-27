@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from metriccourt.analysis.fragments import match_fragment_lines
+from metriccourt.diff.fragments import match_fragment_lines
 from metriccourt.analysis.normalize import BailOut, NormalizedTree, normalize
 
 FIXTURES = Path(__file__).parent.parent / "fixtures" / "sql"
