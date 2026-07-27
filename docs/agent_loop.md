@@ -1,14 +1,22 @@
 # WP-14 — Analytics Agent loop-closer (before/after protocol)
 
-**Result: the loop closes.** After MetricCourt writes its canonical metadata back to
-DataHub, the OSS Analytics Agent (`datahub-analytics-agent` 0.3.4, Sonnet-5 via OpenRouter)
-grounds the revenue question on the canonical `fct_revenue` view and cites the
-`MetricCourt.revenue` glossary term — and its own context-quality score jumps from
-**Fair (3)** to **Excellent (5)**. The jump is executed live below, five times.
+**Result: the loop closes — measured, but on 3 of 5 planned cycles.** After MetricCourt
+writes its canonical metadata back to DataHub, the OSS Analytics Agent
+(`datahub-analytics-agent` 0.3.4, Sonnet-5 via OpenRouter) grounds the revenue question on the
+canonical `fct_revenue` view and cites the `revenue` glossary term in its answer — **3/3 valid
+after-runs did both**. On the two cycles where the quality endpoint returned a real score, it
+rose **2 (Poor) → 5 (Excellent)** and **4 (Good) → 5 (Excellent)**.
 
-This memo records the 5-run before/after protocol against the live stack, the exact config
-used, the reset/restore mechanics, the failure modes found, and the demo-beat recommendation
-(including the deterministic fallbacks).
+**Runs 4 and 5 never reached the model** (OpenRouter HTTP 402, credits exhausted mid-protocol),
+so the measurement is **incomplete against its own ≥4/5 acceptance bar** — two more valid runs
+are needed. They are reported as *blocked*, not scored: see §4, where this turned out to be the
+most dangerous failure mode found, because a dead conversation still returns a plausible-looking
+neutral score.
+
+This memo records the protocol against the live stack, the exact config used, the reset/restore
+mechanics, the failure modes found, and the demo-beat recommendation (including the
+deterministic fallbacks). Everything below is regenerated from the committed run artifacts by
+`scripts/wp14_summarize.py`; the driver is `scripts/wp14_agent_loop.py`.
 
 ## 1. What the loop proves
 
@@ -37,42 +45,80 @@ whether the agent selects the canonical asset and cites the glossary term, is th
 Each run is a genuine, self-contained before/after cycle against the live catalog:
 
 1. **reset → "before"** — remove MetricCourt's artifacts (blank the glossary-term definition,
-   remove the structured properties, remove the term association and the `metric_canonical` /
-   `metric_nonconforming` tags). Ask the revenue question in a **fresh conversation**; record the
-   context-quality score and mentions.
+   remove the structured properties, remove the term association, strip the `metric_canonical` /
+   `metric_nonconforming` / `mc_p*` tags, **and remove the sentinel-delimited doc blocks** — those
+   name the canonical asset in prose, so leaving them in would not be a real "before"). Ask the
+   revenue question in a **fresh conversation**; record the context-quality score and mentions.
 2. **restore → write-back** — `metriccourt run --metric revenue --write-back` re-derives and
    re-applies the full artifact set (idempotent upsert; verified to fully recover the 751-char
    term definition, all 5 structured properties, and the term/tag associations).
 3. **"after"** — ask the *same* question in another **fresh conversation**; record score and
    mentions.
 
-Reset uses DataHub GraphQL (`updateDescription` to blank the definition,
-`removeStructuredProperties`, `removeTerm`, `batchRemoveTags`); restore is the shipped
+Reset emits the inverse aspects through the same SDK path the write-back uses (a blanked
+`GlossaryTermInfo`, an empty `StructuredProperties`, empty `GlossaryTerms` / `GlobalTags`, and an
+`EditableDatasetProperties` with the sentinel block stripped) — no GraphQL needed, and the same
+library that writes is the one that unwrites; restore is the shipped
 write-back path, so the "after" state is exactly what the demo produces. The agent runs
 **read-only** throughout (mutation tools off) — MetricCourt is the sole writer, keeping the
 "MetricCourt closed the gap" narrative unambiguous.
 
 ### Success table
 
-<!-- RESULTS_TABLE -->
+| run | before score | before selects `fct_revenue` | before cites term | after score | after selects `fct_revenue` | after cites term | Δ |
+|---|---|---|---|---|---|---|---|
+| 1 | **2** (Poor) | yes | no | **5** (Excellent) | yes | yes | **+3** |
+| 2 | **4** (Good) | yes | yes | **5** (Excellent) | yes | yes | **+1** |
+| 3 | **3** (Fair) | yes | yes | n/a* | yes | yes | n/a |
+| 4 | — | — | — | — | — | — | **blocked** (Error code: 402) |
+| 5 | — | — | — | — | — | — | **blocked** (Error code: 402) |
 
-`select fct_revenue` = the agent's answer names the canonical `fct_revenue` asset. `cite term` =
-the `MetricCourt.revenue` substring appears in the transcript. `Δ` = after-score minus
-before-score. **Success (per acceptance): ≥4/5 after-runs select `fct_revenue` AND cite the
-term.**
+Mean context-quality score: **before 3.0 → after 5.0** (n=2); after-score was 5–5 across runs.
+
+`n/a*` = the agent answered, but its quality endpoint returned *Assessment unavailable* for that conversation, so there is no score to report — the selection/citation columns are still measured from the answer text.
+
+**Measured success: 3/3 valid runs** select `fct_revenue` **and** cite the glossary term in the *answer text*.
+
+> **Incomplete measurement.** Run(s) 4, 5 never reached the model, so they are excluded rather than scored — the quality endpoint returns a neutral placeholder for a conversation that produced no answer, which would otherwise read as data. Acceptance (≥4/5) needs 2 more valid run(s).
+
+`select fct_revenue` = the agent's **answer** names the canonical `fct_revenue` asset. `cite
+term` = the answer credits the glossary term — either the qualified id `MetricCourt.revenue`
+verbatim, or a glossary reference for `revenue` that is not reporting the definition's absence
+(the term's display name is just `revenue`, so the agent naturally writes "the canonical
+`revenue` glossary term"). `Δ` = after-score minus before-score. **Success (per acceptance):
+≥4/5 after-runs select `fct_revenue` AND cite the term.**
+
+> **Scope correction vs PLAN.md fix #21.** The planned check was a substring match over the
+> agent's whole **stdout**, which is what `AgentResult.expected_mentions_hit` still ships. That
+> check is useless for a before/after contrast: the transcript embeds the *tool-call JSON*, so a
+> catalog search prints `urn:li:glossaryTerm:MetricCourt.revenue` even when the term's
+> description is `""`. Measured on the transcript, **all four expected mentions hit in every
+> before-run too** — a 100% "pass" that proves nothing. The table above therefore scores the
+> `COMPLETE` event's answer text. The shipped field is left alone; the memo just does not rely
+> on it.
 
 ### How to read the numbers
 
-- The **context-quality score** is the headline: it moves from **Fair (3)** to **Excellent
-  (5)** because in the "before" state the agent has no documented definition to apply and must
-  *infer* the canonical logic from raw view SQL and (absent) tags. The agent's own written reason
-  attributes the drop to the missing definition, e.g. *"the glossary term for revenue had its
-  definition removed, so the agent had to infer the canonical definition … rather than an
-  explicit documented definition."*
-- The agent still recovers the correct **150 / 215** in most "before" runs, because it can query
-  the `fct_revenue` view directly by name and re-derive from `stg_orders`. **Getting the number
-  is not the differentiator — grounding confidence and canonical citation are.** This is exactly
-  why the context-quality score (not the arithmetic) is the on-screen metric for the beat.
+- The **context-quality score** is the headline, and it ends at **5 (Excellent)** on every
+  after-run that was scored. The *before* score is the noisy end: measured **2, 4, 3** across the
+  three valid cycles — same reset, same question, same model. Quote the delta from a specific
+  run, never as "always 3 → 5".
+- The agent's own written reasons say why, in its words. Before (run 1, score 2): *"The glossary
+  term for 'revenue' had no description and no supporting documents were found, forcing the agent
+  to improvise by inferring the correct table from tags and SQL rather than relying on a
+  documented definition."* After (run 1, score 5): *"The glossary provided a precise canonical
+  definition with required filters and asset name, and the agent successfully matched it to the
+  correct canonical table (avoiding tagged nonconforming variants) with no improvisation needed."*
+  That pair is the demo beat in the agent's own voice.
+- **The arithmetic is not the differentiator.** The agent recovered the correct **150 / 215** in
+  *all three* before-runs — it can query the well-named `fct_revenue` view directly and re-derive
+  from `stg_orders`. A demo leaning on "the number changed" would fall flat; lean on the quality
+  score, the canonical citation, and the after-run behaviour of *explicitly rejecting the decoys
+  by tag* (run 1: "Other tables like `rev_gross`, `rev_growth`, `rev_items`, `rev_ops` are tagged
+  `metric_nonconforming` … avoiding those").
+- **`before selects fct_revenue` is "yes" everywhere**, for the same reason — the asset is
+  findable by name. What write-back changes is *why* the agent picks it: guesswork before, a cited
+  definition after.
 
 ## 3. Config used (verified against the live stack)
 
@@ -112,6 +158,25 @@ which the write-back already does.
 
 ## 4. Failure modes found
 
+- **A dead conversation still returns a plausible score — this is the dangerous one.** When the
+  LLM call fails (here: OpenRouter **HTTP 402**, credits exhausted, mid-protocol on runs 4–5), the
+  SSE stream carries an `ERROR` event, the answer text is **empty** — and
+  `GET /api/conversations/{id}/quality` still answers **`{"score": 3}`** with the reason *"No
+  context lookups yet"*. A harness that reads only the score records a clean-looking `3` for a run
+  that never happened, and a 5-run average silently absorbs it. The same trap exists one step
+  softer: a conversation that *did* answer can come back *"Assessment unavailable"*, also scored
+  `3` (run 3). **Never treat the quality score as data without checking for an `ERROR` event, a
+  non-empty answer, and a non-placeholder reason** — `scripts/wp14_summarize.py` now drops all
+  three cases rather than scoring them, which is why the table above says *blocked* and `n/a*`
+  instead of quietly reporting five runs.
+- **Whole-transcript mention checks cannot measure grounding.** See the scope correction under the
+  success table: the tool-call JSON in the stream contains the term URN even when the definition is
+  empty, so every before-run "cites the term" at 100%. Measure the `COMPLETE` answer text.
+- **Semantic search is unavailable on the OSS quickstart.** Every ask logs a `GraphError`
+  (*"Invalid syntax with offending token '<EOF>'"*) from `datahub_agent_context.mcp_tools.documents`
+  and falls back to keyword-only search. Non-fatal — grounding still works and the after-runs still
+  score 5 — but it is noise in the agent log during a live demo, and it means the beat is being
+  demonstrated on the *weaker* of the agent's two retrieval paths.
 - **Empty `DATAHUB_GMS_TOKEN` → zero grounding tools.** The quickstart GMS is no-auth, so the
   natural token is empty; `build_datahub_tools` only loads the DataHub tools when *both* URL and
   token are truthy. Fix: `DATAHUB_GMS_TOKEN=dummy-token` (ignored server-side). Without it the
@@ -119,30 +184,39 @@ which the write-back already does.
 - **The glossary term is durable — removing associations is not a real "before".** Deleting the
   term/tag *links* (or the structured properties) does **not** degrade grounding: the term entity
   and its definition remain discoverable via search, and the agent still scores 5. A genuine
-  "before" requires **blanking the term definition itself**. (Empirically: association-only reset
-  held at quality 5; definition-blanking dropped it to 3.) This is a feature, not a bug —
+  "before" requires **blanking the term definition itself** (and stripping the doc blocks, which
+  name the canonical asset in prose). (Empirically: association-only reset held at quality 5;
+  definition-blanking dropped it to 2–4.) This is a feature, not a bug —
   MetricCourt's value is a *durable, discoverable* canonical definition — but it dictates how the
   reset must work, and it means an accidental un-tagging in production would not silently regress
   downstream agents.
 - **Numbers survive a bad catalog.** Because the canonical view is well-named, the agent recovers
   150/215 even in the "before" state, so a demo that leans on "the number changed" would fall
   flat. Lean on the **context-quality score and the canonical citation** instead.
-- **Live-LLM latency / flakiness.** Each grounded answer is a ~60–120 s streamed tool-use loop
-  against a hosted model. For a live stage that is a risk; §5 covers the deterministic fallbacks.
+- **Live-LLM latency / flakiness / billing.** Each grounded answer is a ~60–120 s streamed
+  tool-use loop against a hosted model, and a full 5-run protocol is ~10 asks. This run exhausted
+  the OpenRouter balance partway through (0.40 USD left of 680), which is what blocked runs 4–5 —
+  **check the provider balance before starting a protocol or a rehearsal**, and note that the
+  agent requests up to 65 536 max_tokens per call, so a thin balance fails the *request* outright
+  rather than degrading. For a live stage this is a real risk; §5 covers the deterministic
+  fallbacks.
 
 ## 5. Demo-beat recommendation
 
 **Run the beat live if the stack is healthy — it is the strongest version.** Staging:
 
-1. **Before** — reset the catalog (or start from a pre-write-back catalog), ask the revenue
-   question, show the answer hedging across the `rev_*` variants and the **quality = 3 (Fair)**
-   chip with its "no documented definition" reason.
+1. **Before** — reset the catalog (`scripts/wp14_agent_loop.py --reset-only`, or start from a
+   pre-write-back catalog), ask the revenue question, and read out the chip's **reason** rather
+   than promising a specific number: the score landed on 2, 4 and 3 across three identical
+   resets, so "watch it say it had to improvise" is a claim that survives a live run and
+   "watch it say 3" is not.
 2. **MetricCourt** — narrate `metriccourt run --metric revenue --write-back` (optionally
    `writeback --dry-run` first to show the intended aspect batch), applying the glossary term +
    structured properties + tags.
-3. **After** — ask the same question in a fresh conversation; the agent now cites
-   `fct_revenue` + the `MetricCourt.revenue` glossary term and the chip jumps to **quality = 5
-   (Excellent)**. Show the score side-by-side — that delta is the beat.
+3. **After** — ask the same question in a fresh conversation; the agent cites the canonical
+   `revenue` glossary definition, names `fct_revenue`, **explicitly rejects the `rev_*` decoys by
+   their `metric_nonconforming` tag**, and the chip goes to **5 (Excellent)** — that happened on
+   every scored after-run. Show the two reasons side by side; the delta is the beat.
 
 **Fallbacks (in order), so the beat never depends on a live model on stage:**
 

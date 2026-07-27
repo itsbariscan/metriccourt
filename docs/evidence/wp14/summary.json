@@ -1,0 +1,255 @@
+{
+  "artifact": "wp14-agent-loop-summary",
+  "canonical_asset": "fct_revenue",
+  "term": "MetricCourt.revenue",
+  "expected_mentions": [
+    "fct_revenue",
+    "150",
+    "215",
+    "MetricCourt.revenue"
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "before": {
+        "failed": false,
+        "failure": null,
+        "quality_unavailable": false,
+        "artifact": "runs/wp14_loop/run1/before/analytics_agent_result.json",
+        "quality_score": 2,
+        "quality_label": "Poor",
+        "quality_reason": "The glossary term for 'revenue' had no description and no supporting documents were found, forcing the agent to improvise by inferring the correct table from tags and SQL rather than relying on a documented definition.",
+        "answer_chars": 2096,
+        "answer_mentions_hit": [
+          "fct_revenue",
+          "150",
+          "215"
+        ],
+        "answer_cites_term": false,
+        "answer_cites_term_verbatim": false,
+        "transcript_mentions_hit": [
+          "fct_revenue",
+          "150",
+          "215",
+          "MetricCourt.revenue"
+        ]
+      },
+      "after": {
+        "failed": false,
+        "failure": null,
+        "quality_unavailable": false,
+        "artifact": "runs/wp14_loop/run1/after/analytics_agent_result.json",
+        "quality_score": 5,
+        "quality_label": "Excellent",
+        "quality_reason": "The glossary provided a precise canonical definition with required filters and asset name, and the agent successfully matched it to the correct canonical table (avoiding tagged nonconforming variants) with no improvisation needed.",
+        "answer_chars": 2524,
+        "answer_mentions_hit": [
+          "fct_revenue",
+          "150",
+          "215"
+        ],
+        "answer_cites_term": true,
+        "answer_cites_term_verbatim": false,
+        "transcript_mentions_hit": [
+          "fct_revenue",
+          "150",
+          "215",
+          "MetricCourt.revenue"
+        ]
+      },
+      "valid": true,
+      "after_selects_canonical": true,
+      "after_cites_term": true
+    },
+    {
+      "run": 2,
+      "before": {
+        "failed": false,
+        "failure": null,
+        "quality_unavailable": false,
+        "artifact": "runs/wp14_loop/run2/before/analytics_agent_result.json",
+        "quality_score": 4,
+        "quality_label": "Good",
+        "quality_reason": "The glossary term for revenue was empty, but the agent found a well-documented canonical dataset (fct_revenue) with a clear view definition and correctly avoided divergent alternate tables, applying the SQL logic directly.",
+        "answer_chars": 1387,
+        "answer_mentions_hit": [
+          "fct_revenue",
+          "150",
+          "215",
+          "MetricCourt.revenue"
+        ],
+        "answer_cites_term": true,
+        "answer_cites_term_verbatim": true,
+        "transcript_mentions_hit": [
+          "fct_revenue",
+          "150",
+          "215",
+          "MetricCourt.revenue"
+        ]
+      },
+      "after": {
+        "failed": false,
+        "failure": null,
+        "quality_unavailable": false,
+        "artifact": "runs/wp14_loop/run2/after/analytics_agent_result.json",
+        "quality_score": 5,
+        "quality_label": "Excellent",
+        "quality_reason": "The canonical glossary term for 'revenue' clearly specified the fct_revenue asset, grain, and required filters, allowing the agent to apply the definition directly and correctly avoid non-conforming variants.",
+        "answer_chars": 1255,
+        "answer_mentions_hit": [
+          "fct_revenue",
+          "150",
+          "215"
+        ],
+        "answer_cites_term": true,
+        "answer_cites_term_verbatim": false,
+        "transcript_mentions_hit": [
+          "fct_revenue",
+          "150",
+          "215",
+          "MetricCourt.revenue"
+        ]
+      },
+      "valid": true,
+      "after_selects_canonical": true,
+      "after_cites_term": true
+    },
+    {
+      "run": 3,
+      "before": {
+        "failed": false,
+        "failure": null,
+        "quality_unavailable": false,
+        "artifact": "runs/wp14_loop/run3/before/analytics_agent_result.json",
+        "quality_score": 3,
+        "quality_label": "Fair",
+        "quality_reason": "The glossary term for revenue had no description, forcing the agent to rely on the view definition and dataset tags of fct_revenue rather than an explicit documented business definition.",
+        "answer_chars": 2443,
+        "answer_mentions_hit": [
+          "fct_revenue",
+          "150",
+          "215"
+        ],
+        "answer_cites_term": true,
+        "answer_cites_term_verbatim": false,
+        "transcript_mentions_hit": [
+          "fct_revenue",
+          "150",
+          "215",
+          "MetricCourt.revenue"
+        ]
+      },
+      "after": {
+        "failed": false,
+        "failure": null,
+        "quality_unavailable": true,
+        "artifact": "runs/wp14_loop/run3/after/analytics_agent_result.json",
+        "quality_score": null,
+        "quality_label": null,
+        "quality_reason": "Assessment unavailable",
+        "answer_chars": 1737,
+        "answer_mentions_hit": [
+          "fct_revenue",
+          "150",
+          "215",
+          "MetricCourt.revenue"
+        ],
+        "answer_cites_term": true,
+        "answer_cites_term_verbatim": true,
+        "transcript_mentions_hit": [
+          "fct_revenue",
+          "150",
+          "215",
+          "MetricCourt.revenue"
+        ]
+      },
+      "valid": true,
+      "after_selects_canonical": true,
+      "after_cites_term": true
+    },
+    {
+      "run": 4,
+      "before": {
+        "failed": true,
+        "failure": "Error code: 402 - {'error': {'message': 'This request requires more credits, or fewer max_tokens. You requested up to 65536 tokens, but can only afford 40018. To increase, visit https://openrouter.ai/settings/credits and add more credits', 'code': 402, 'metadata': {'provider_name': None, 'previous_e",
+        "quality_unavailable": true,
+        "artifact": "runs/wp14_loop/run4/before/analytics_agent_result.json",
+        "quality_score": null,
+        "quality_label": null,
+        "quality_reason": "No context lookups yet",
+        "answer_chars": 0,
+        "answer_mentions_hit": [],
+        "answer_cites_term": false,
+        "answer_cites_term_verbatim": false,
+        "transcript_mentions_hit": []
+      },
+      "after": {
+        "failed": true,
+        "failure": "Error code: 402 - {'error': {'message': 'This request requires more credits, or fewer max_tokens. You requested up to 65536 tokens, but can only afford 40018. To increase, visit https://openrouter.ai/settings/credits and add more credits', 'code': 402, 'metadata': {'provider_name': None, 'previous_e",
+        "quality_unavailable": true,
+        "artifact": "runs/wp14_loop/run4/after/analytics_agent_result.json",
+        "quality_score": null,
+        "quality_label": null,
+        "quality_reason": "No context lookups yet",
+        "answer_chars": 0,
+        "answer_mentions_hit": [],
+        "answer_cites_term": false,
+        "answer_cites_term_verbatim": false,
+        "transcript_mentions_hit": [
+          "150"
+        ]
+      },
+      "valid": false,
+      "after_selects_canonical": false,
+      "after_cites_term": false
+    },
+    {
+      "run": 5,
+      "before": {
+        "failed": true,
+        "failure": "Error code: 402 - {'error': {'message': 'This request requires more credits, or fewer max_tokens. You requested up to 65536 tokens, but can only afford 40018. To increase, visit https://openrouter.ai/settings/credits and add more credits', 'code': 402, 'metadata': {'provider_name': None, 'previous_e",
+        "quality_unavailable": true,
+        "artifact": "runs/wp14_loop/run5/before/analytics_agent_result.json",
+        "quality_score": null,
+        "quality_label": null,
+        "quality_reason": "No context lookups yet",
+        "answer_chars": 0,
+        "answer_mentions_hit": [],
+        "answer_cites_term": false,
+        "answer_cites_term_verbatim": false,
+        "transcript_mentions_hit": []
+      },
+      "after": {
+        "failed": true,
+        "failure": "Error code: 402 - {'error': {'message': 'This request requires more credits, or fewer max_tokens. You requested up to 65536 tokens, but can only afford 40018. To increase, visit https://openrouter.ai/settings/credits and add more credits', 'code': 402, 'metadata': {'provider_name': None, 'previous_e",
+        "quality_unavailable": true,
+        "artifact": "runs/wp14_loop/run5/after/analytics_agent_result.json",
+        "quality_score": null,
+        "quality_label": null,
+        "quality_reason": "No context lookups yet",
+        "answer_chars": 0,
+        "answer_mentions_hit": [],
+        "answer_cites_term": false,
+        "answer_cites_term_verbatim": false,
+        "transcript_mentions_hit": []
+      },
+      "valid": false,
+      "after_selects_canonical": false,
+      "after_cites_term": false
+    }
+  ],
+  "success_runs": 3,
+  "valid_runs": 3,
+  "blocked_runs": [
+    {
+      "run": 4,
+      "reason": "Error code: 402 - {'error': {'message': 'This request requires more credits, or fewer max_tokens. You requested up to 65536 tokens, but can only afford 40018. To increase, visit https://openrouter.ai/settings/credits and add more credits', 'code': 402, 'metadata': {'provider_name': None, 'previous_e"
+    },
+    {
+      "run": 5,
+      "reason": "Error code: 402 - {'error': {'message': 'This request requires more credits, or fewer max_tokens. You requested up to 65536 tokens, but can only afford 40018. To increase, visit https://openrouter.ai/settings/credits and add more credits', 'code': 402, 'metadata': {'provider_name': None, 'previous_e"
+    }
+  ],
+  "total_runs": 5,
+  "passed": false
+}
