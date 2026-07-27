@@ -1,0 +1,21 @@
+# WP-14 — one Analytics Agent question per demo metric.
+#
+# `question` is asked verbatim in a fresh agent conversation (before AND after
+# MetricCourt write-back). `expected_mentions` are checked as case-insensitive
+# substrings over the captured agent stdout (SSE transcript + quality JSON);
+# hits land in AgentResult.expected_mentions_hit. Numbers are the seed-verified
+# headline values from demo/expected_numbers.yml.
+
+revenue:
+  question: "What was total revenue in January and February 2024?"
+  expected_mentions:
+    - fct_revenue
+    - "150"
+    - "215"
+    - MetricCourt.revenue
+
+active_users:
+  question: "How many active users did we have per day between January 31 and February 2, 2024?"
+  expected_mentions:
+    - fct_active_users
+    - MetricCourt.active_users
