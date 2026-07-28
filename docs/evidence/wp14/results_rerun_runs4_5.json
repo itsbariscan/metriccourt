@@ -1,0 +1,70 @@
+{
+  "artifact": "wp14-agent-loop",
+  "generated_at": "2026-07-28T12:49:57.258777+00:00",
+  "metric": "revenue",
+  "question": "What was total revenue in January and February 2024?",
+  "runs": [
+    {
+      "run": 1,
+      "before": {
+        "attempted": true,
+        "skipped_reason": null,
+        "quality_score": 3,
+        "mentions_hit": [
+          "150",
+          "215",
+          "MetricCourt.revenue",
+          "fct_revenue"
+        ],
+        "artifact": "runs/wp14_loop2/run1/before/analytics_agent_result.json"
+      },
+      "after": {
+        "attempted": true,
+        "skipped_reason": null,
+        "quality_score": 5,
+        "mentions_hit": [
+          "150",
+          "215",
+          "MetricCourt.revenue",
+          "fct_revenue"
+        ],
+        "artifact": "runs/wp14_loop2/run1/after/analytics_agent_result.json"
+      },
+      "after_selects_canonical": true,
+      "after_cites_term": true
+    },
+    {
+      "run": 2,
+      "before": {
+        "attempted": true,
+        "skipped_reason": null,
+        "quality_score": 5,
+        "mentions_hit": [
+          "150",
+          "215",
+          "MetricCourt.revenue",
+          "fct_revenue"
+        ],
+        "artifact": "runs/wp14_loop2/run2/before/analytics_agent_result.json"
+      },
+      "after": {
+        "attempted": true,
+        "skipped_reason": null,
+        "quality_score": 5,
+        "mentions_hit": [
+          "150",
+          "215",
+          "MetricCourt.revenue",
+          "fct_revenue"
+        ],
+        "artifact": "runs/wp14_loop2/run2/after/analytics_agent_result.json"
+      },
+      "after_selects_canonical": true,
+      "after_cites_term": true
+    }
+  ],
+  "success_runs": 2,
+  "total_runs": 2,
+  "acceptance": ">=4/5 after-runs select the canonical asset AND cite the term",
+  "passed": false
+}
