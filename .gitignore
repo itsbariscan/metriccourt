@@ -11,3 +11,5 @@ demo/dbt/dbt_packages/
 dist/
 demo/dbt/.user.yml
 runs/
+out/
+*.egg-info/

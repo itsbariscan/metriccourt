@@ -10,54 +10,59 @@
 :root {
   color-scheme: light dark;
 
-  --parchment: #f4ecd8;
-  --parchment-deep: #eadcbb;
-  --paper: #fffaf0;
-  --paper-strong: #fff5dd;
-  --ink: #20160d;
-  --ink-soft: #594b3c;
-  --rule: #b89b65;
-  --shadow: rgba(68, 45, 18, 0.18);
+  /* Neutral product surfaces — the page recedes, the SQL and the verdicts read. */
+  --parchment: #f7f8fa;
+  --parchment-deep: #eef0f4;
+  --paper: #ffffff;
+  --paper-strong: #f4f6f9;
+  --ink: #10131a;
+  --ink-soft: #5b6472;
+  --rule: #dfe3ea;
+  --shadow: rgba(16, 19, 26, 0.08);
 
-  --green: #1f7a46;
-  --green-bg: #e8f5eb;
-  --red: #a1332f;
-  --red-bg: #f9e5e2;
-  --amber: #845810;
-  --amber-bg: #fff1c7;
-  --blue: #315f8f;
-  --blue-bg: #e8f0f8;
+  --green: #0f7b52;
+  --green-bg: #e6f5ef;
+  --red: #c4342c;
+  --red-bg: #fdeceb;
+  --amber: #9a6206;
+  --amber-bg: #fdf1dd;
+  --blue: #3452d6;
+  --blue-bg: #eaeeff;
 
-  --highlight: #ffe36e;
-  --highlight-border: #c49d00;
+  --highlight: #fff2b8;
+  --highlight-border: #e0b400;
 
-  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-  --serif: Georgia, Cambria, "Times New Roman", Times, serif;
-  --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  /* One family for everything that is not code. No external fonts: the report
+     has to stay a single self-contained file. */
+  --sans:
+    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --serif: var(--sans);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --parchment: #17130e;
-    --parchment-deep: #241b12;
-    --paper: #211a13;
-    --paper-strong: #2b2117;
-    --ink: #f4ead6;
-    --ink-soft: #d4c5ac;
-    --rule: #8b734d;
-    --shadow: rgba(0, 0, 0, 0.42);
+    --parchment: #0d1017;
+    --parchment-deep: #12161f;
+    --paper: #141922;
+    --paper-strong: #1b212c;
+    --ink: #eef1f6;
+    --ink-soft: #98a3b3;
+    --rule: #262e3b;
+    --shadow: rgba(0, 0, 0, 0.5);
 
-    --green: #75d69c;
-    --green-bg: #12331f;
-    --red: #ff9b92;
-    --red-bg: #3d1816;
-    --amber: #ffd479;
-    --amber-bg: #3f2c0d;
-    --blue: #9cc8ff;
-    --blue-bg: #102a44;
+    --green: #4ade9f;
+    --green-bg: #0d2b20;
+    --red: #ff8b83;
+    --red-bg: #331715;
+    --amber: #f5c46b;
+    --amber-bg: #33260f;
+    --blue: #8ba4ff;
+    --blue-bg: #191f3d;
 
-    --highlight: #6f5710;
-    --highlight-border: #d3b23f;
+    --highlight: #4a3f12;
+    --highlight-border: #c9a83c;
   }
 }
 
@@ -66,12 +71,13 @@
 }
 
 html {
-  background:
-    radial-gradient(circle at top left, rgba(184, 155, 101, 0.22), transparent 32rem),
-    linear-gradient(135deg, var(--parchment), var(--parchment-deep));
+  background: var(--parchment);
   color: var(--ink);
   font-family: var(--sans);
-  line-height: 1.55;
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 body {
@@ -117,17 +123,6 @@ summary:focus {
   padding: 3rem 0 1.75rem;
 }
 
-.court-kicker,
-.eyebrow {
-  color: var(--amber);
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  margin: 0 0 0.45rem;
-  text-transform: uppercase;
-}
-
 h1,
 h2,
 h3,
@@ -135,49 +130,47 @@ h4,
 h5,
 h6 {
   color: var(--ink);
-  font-family: var(--serif);
-  line-height: 1.15;
+  font-family: var(--sans);
+  font-weight: 600;
+  line-height: 1.2;
   margin: 0;
 }
 
 h1 {
-  font-size: clamp(2.25rem, 6vw, 4.8rem);
-  letter-spacing: -0.035em;
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  font-weight: 650;
+  letter-spacing: -0.021em;
 }
 
 h2 {
-  font-size: clamp(1.75rem, 3vw, 2.55rem);
+  font-size: 1.0625rem;
+  letter-spacing: -0.011em;
 }
 
 h3 {
-  font-size: 1.45rem;
+  font-size: 1.125rem;
+  letter-spacing: -0.012em;
 }
 
 h4 {
-  font-size: 1.12rem;
-  margin-bottom: 0.65rem;
+  font-size: 0.9375rem;
+  margin-bottom: 0.5rem;
 }
 
 h5 {
-  font-size: 1rem;
+  font-size: 0.9375rem;
 }
 
+/* Column labels inside evidence panels — small caps-ish, not a heading voice. */
 h6 {
-  font-family: var(--sans);
-  font-size: 0.82rem;
-  letter-spacing: 0.02em;
-  margin-bottom: 0.45rem;
+  color: var(--ink-soft);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.4rem;
   text-transform: uppercase;
 }
 
-.subtitle {
-  color: var(--ink-soft);
-  font-size: 1.08rem;
-  margin: 0.8rem 0 1.5rem;
-  max-width: 70ch;
-}
-
-.docket-grid,
 .meta-grid {
   display: grid;
   gap: 0.8rem;
@@ -185,12 +178,13 @@ h6 {
   margin: 0;
 }
 
-.docket-grid > div,
+/* Label above value, separated by a hairline — not a boxed chip per datum. */
 .meta-grid > div {
-  background: color-mix(in srgb, var(--paper) 82%, transparent);
-  border: 1px solid var(--rule);
-  border-radius: 0.75rem;
-  padding: 0.8rem;
+  background: none;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--rule) 50%, transparent);
+  border-radius: 0;
+  padding: 0.5rem 0 0;
 }
 
 .meta-grid.compact {
@@ -200,9 +194,9 @@ h6 {
 
 dt {
   color: var(--ink-soft);
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
@@ -237,93 +231,41 @@ code {
   min-width: 0;
 }
 
+/* Sections are separated by a rule and white space, not by floating cards. */
 .panel,
 .asset-card {
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--paper) 96%, transparent), var(--paper-strong));
-  border: 1px solid var(--rule);
-  border-radius: 1.1rem;
-  box-shadow: 0 1rem 2.5rem var(--shadow);
-  padding: clamp(1rem, 2.5vw, 1.6rem);
+  background: var(--paper);
+  border: 0;
+  border-top: 1px solid var(--rule);
+  border-radius: 0;
+  box-shadow: none;
+  padding: clamp(1.4rem, 3vw, 2.2rem) 0 clamp(0.6rem, 2vw, 1.2rem);
 }
 
-.section-heading {
-  border-bottom: 2px double var(--rule);
-  margin-bottom: 1rem;
-  padding-bottom: 0.8rem;
-}
-
-.summary-cards {
-  display: grid;
-  gap: 0.85rem;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-}
-
-.summary-card {
-  border: 2px solid currentColor;
-  border-radius: 1rem;
-  padding: 1rem;
-  text-align: center;
-}
-
-.summary-card.status-conforming {
-  background: var(--green-bg);
-  color: var(--green);
-}
-
-.summary-card.status-divergent {
-  background: var(--red-bg);
-  color: var(--red);
-}
-
-.summary-card.status-unknown {
-  background: var(--amber-bg);
-  color: var(--amber);
-}
-
-.summary-count {
-  display: block;
-  font-family: var(--serif);
-  font-size: 3rem;
-  font-weight: 900;
-  line-height: 1;
-}
-
-.summary-label {
-  font-family: var(--mono);
-  font-size: 0.85rem;
-  font-weight: 900;
-  letter-spacing: 0.08em;
+.panel > h2,
+.asset-verdicts > h2 {
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 1.1rem;
+  padding-bottom: 0.6rem;
 }
 
 .pattern-ledger {
-  border: 1px solid var(--rule);
-  border-radius: 0.85rem;
-  margin-top: 1rem;
-  overflow: hidden;
-}
-
-.pattern-row {
-  align-items: center;
-  display: grid;
-  gap: 0.75rem;
-  grid-template-columns: 4.5rem 1fr 4rem;
-  padding: 0.72rem 0.9rem;
-}
-
-.pattern-row + .pattern-row {
-  border-top: 1px solid var(--rule);
+  border: 0;
+  border-collapse: collapse;
+  margin-top: 1.4rem;
+  width: 100%;
 }
 
 .pattern-short {
-  color: var(--amber);
+  color: var(--ink-soft);
   font-family: var(--mono);
-  font-weight: 900;
+  font-size: 0.8125rem;
+  font-weight: 500;
 }
 
 .pattern-count {
-  font-family: var(--mono);
-  font-weight: 900;
+  font-feature-settings: "tnum" 1;
+  font-variant-numeric: tabular-nums;
   text-align: right;
 }
 
@@ -334,12 +276,11 @@ code {
 }
 
 .caption {
-  font-style: italic;
+  font-size: 0.8125rem;
 }
 
 .canonical-header,
-.asset-card-header,
-.finding-header {
+.asset-card-header {
   align-items: start;
   display: flex;
   gap: 1rem;
@@ -352,21 +293,17 @@ code {
 }
 
 .seal {
-  align-items: center;
-  aspect-ratio: 1;
-  border: 0.22rem double currentColor;
+  align-self: start;
+  border: 1px solid currentColor;
   border-radius: 999px;
-  display: inline-flex;
+  display: inline-block;
   flex: 0 0 auto;
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  font-weight: 950;
-  justify-content: center;
-  letter-spacing: 0.08em;
-  min-width: 6.25rem;
-  padding: 0.85rem;
-  text-align: center;
-  transform: rotate(-4deg);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 0.15rem 0.55rem;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .seal-canonical {
@@ -390,27 +327,30 @@ code {
 }
 
 .status-conforming {
-  border-left: 0.55rem solid var(--green);
+  border-left: 3px solid var(--green);
 }
 
 .status-divergent {
-  border-left: 0.55rem solid var(--red);
+  border-left: 3px solid var(--red);
 }
 
 .status-unknown {
-  border-left: 0.55rem solid var(--amber);
+  border-left: 3px solid var(--amber);
 }
 
 .definition-box,
 .sql-box,
-.evidence-panel,
-.deterministic-summary,
 .sample-card {
-  background: color-mix(in srgb, var(--paper-strong) 88%, transparent);
-  border: 1px solid color-mix(in srgb, var(--rule) 72%, transparent);
-  border-radius: 0.9rem;
+  background: var(--paper-strong);
+  border: 0;
+  border-left: 2px solid var(--rule);
+  border-radius: 0;
   margin-top: 1rem;
-  padding: 1rem;
+  padding: 0.5rem 0 0.5rem 1rem;
+}
+
+.evidence-panel {
+  margin-top: 1rem;
 }
 
 .definition-body > :first-child {
@@ -444,46 +384,18 @@ code {
 }
 
 pre {
-  background: color-mix(in srgb, var(--ink) 8%, var(--paper));
-  border: 1px solid color-mix(in srgb, var(--rule) 70%, transparent);
-  border-radius: 0.75rem;
+  background: var(--paper-strong);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
   color: var(--ink);
   margin: 0;
   overflow: auto;
-  padding: 0.9rem;
+  padding: 0.8rem 0.9rem;
   tab-size: 2;
   white-space: pre;
 }
 
-.chip-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  margin-top: 1rem;
-}
-
-.chip {
-  background: var(--blue-bg);
-  border: 1px solid var(--blue);
-  border-radius: 999px;
-  color: var(--blue);
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  font-weight: 800;
-  padding: 0.28rem 0.55rem;
-}
-
-.chip.quiet {
-  background: color-mix(in srgb, var(--paper) 78%, transparent);
-  border-color: var(--rule);
-  color: var(--ink-soft);
-}
-
-.finding {
-  border-top: 1px dashed var(--rule);
-  margin-top: 1rem;
-  padding-top: 1rem;
-}
+/* .finding spacing lives with .finding-list, further down. */
 
 .finding:first-of-type {
   border-top: 0;
@@ -592,7 +504,7 @@ table {
 
 caption {
   color: var(--ink-soft);
-  font-style: italic;
+  font-size: 0.8125rem;
   margin-bottom: 0.65rem;
   text-align: left;
 }
@@ -732,102 +644,233 @@ thead th {
   }
 }
 
+/* ---------------------------------------------------------------------------
+   Case caption, tally, and findings-as-paragraphs.
+
+   These replace the chip grids and equal-weight stat tiles the report used to
+   open with. The rule throughout: one label per thing, no placeholder text for
+   absent values, and size proportional to how much the number actually matters.
+   --------------------------------------------------------------------------- */
+
+.charge {
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  margin: 0.5rem 0 0;
+  max-width: 46em;
+}
+
+.docket-line {
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  margin: 1rem 0 0;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--rule);
+}
+
+.docket-line code {
+  background: none;
+  padding: 0;
+}
+
+.sep {
+  color: var(--rule);
+  padding: 0 0.35em;
+}
+
+/* One large number for what happened; the empty buckets get a quiet footnote
+   instead of two more tiles the same size. */
+.tally-line {
+  align-items: baseline;
+  display: flex;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.tally-count {
+  font-feature-settings: "tnum" 1;
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: 640;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.tally-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tally-empties {
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  margin: 0.55rem 0 0;
+}
+
+.pattern-ledger caption {
+  caption-side: top;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+  padding-bottom: 0.5rem;
+  text-align: left;
+}
+
+.pattern-ledger td,
+.pattern-ledger th {
+  border-bottom: 1px solid color-mix(in srgb, var(--rule) 45%, transparent);
+  font-weight: 400;
+  padding: 0.4rem 0.6rem 0.4rem 0;
+  text-align: left;
+}
+
+.pattern-ledger .pattern-short {
+  font-family: var(--mono);
+  font-weight: 700;
+  width: 3rem;
+}
+
+.pattern-ledger .pattern-count {
+  font-family: var(--mono);
+  text-align: right;
+  width: 3rem;
+}
+
+.pattern-ledger tr.zero {
+  color: var(--ink-soft);
+  opacity: 0.62;
+}
+
+/* Each finding is a numbered paragraph that states its claim, cites itself,
+   then shows the two fragments the claim rests on. */
+.finding-list {
+  counter-reset: finding;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.finding-list > li.finding {
+  border-top: 1px solid color-mix(in srgb, var(--rule) 55%, transparent);
+  counter-increment: finding;
+  margin-top: 1.5rem;
+  padding-left: 2.6rem;
+  padding-top: 1.1rem;
+  position: relative;
+}
+
+.finding-list > li.finding::before {
+  color: var(--ink-soft);
+  content: counter(finding) ".";
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  left: 0;
+  position: absolute;
+  top: 1rem;
+}
+
+.finding-claim {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.finding-cite {
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+  margin: 0.35rem 0 0;
+  text-transform: uppercase;
+}
+
+.fragment h6 .line-ref {
+  color: var(--ink-soft);
+  font-family: var(--mono);
+}
+
+/* The status colour reads as a margin rule beside the count, so it needs the
+   same breathing room a card gets. */
+.tally-line.status-conforming,
+.tally-line.status-divergent,
+.tally-line.status-unknown {
+  padding-left: 0.9rem;
+}
+
+/* The verdict colour is a margin rule on the card; give the text room beside it. */
+.asset-card.status-conforming,
+.asset-card.status-divergent,
+.asset-card.status-unknown {
+  padding-left: 1.2rem;
+}
+
   </style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to verdict report</a>
 
   <header class="masthead" role="banner">
-    <div class="court-kicker">Verdict report</div>
     <h1>MetricCourt — In re: <em>revenue</em></h1>
-    <p class="subtitle">A deterministic reconciliation ruling for dbt metric semantics and DataHub governance.</p>
-
-    <dl class="docket-grid" aria-label="Docket line">
-      <div>
-        <dt>Run id</dt>
-        <dd><code>20260717-163324-revenue</code></dd>
-      </div>
-      <div>
-        <dt>Timestamp</dt>
-        <dd><time datetime="2026-07-17T16:33:24.023834+00:00">2026-07-17T16:33:24.023834+00:00</time></dd>
-      </div>
-      <div>
-        <dt>Mode</dt>
-        <dd>deterministic</dd>
-      </div>
-      <div>
-        <dt>LLM</dt>
-        <dd>off</dd>
-      </div>
-      <div>
-        <dt>DataHub URL</dt>
-        <dd>not recorded</dd>
-      </div>
-      <div>
-        <dt>Manifest path</dt>
-        <dd><code>not recorded</code></dd>
-      </div>
-    </dl>
+    <p class="charge">
+      5 candidate assets
+      tried against the canonical definition of <em>revenue</em>.
+    </p>
+    <p class="docket-line">
+      <code>20260717-163324-revenue</code>
+      <span class="sep">·</span> <time datetime="2026-07-17T16:33:24.023834+00:00">2026-07-17 16:33 UTC</time>
+      <span class="sep">·</span> deterministic, LLM off    </p>
   </header>
 
   <main id="main" class="page-shell">
     <section class="panel verdict-summary" aria-labelledby="summary-heading">
-      <div class="section-heading">
-        <p class="eyebrow">Verdict summary</p>
-        <h2 id="summary-heading">Findings at a glance</h2>
+      <h2 id="summary-heading">Findings</h2>
+
+      <div class="tally" aria-label="Verdict counts">
+          <p class="tally-line status-divergent">
+            <span class="tally-count">5</span>
+            <span class="tally-label">DIVERGENT</span>
+          </p>
+          <p class="tally-empties">
+0 conforming · 0 unknown          </p>
       </div>
 
-      <div class="summary-cards" aria-label="Verdict counts">
-          <article class="summary-card status-conforming">
-            <span class="summary-count">0</span>
-            <span class="summary-label">CONFORMING</span>
-          </article>
-          <article class="summary-card status-divergent">
-            <span class="summary-count">5</span>
-            <span class="summary-label">DIVERGENT</span>
-          </article>
-          <article class="summary-card status-unknown">
-            <span class="summary-count">0</span>
-            <span class="summary-label">UNKNOWN</span>
-          </article>
-      </div>
-
-      <div class="pattern-ledger" aria-label="Per-pattern counts">
-          <div class="pattern-row">
-            <span class="pattern-short">P1</span>
-            <span class="pattern-name">Filter difference</span>
-            <span class="pattern-count">11</span>
-          </div>
-          <div class="pattern-row">
-            <span class="pattern-short">P2</span>
-            <span class="pattern-name">Join-grain difference</span>
-            <span class="pattern-count">1</span>
-          </div>
-          <div class="pattern-row">
-            <span class="pattern-short">P3</span>
-            <span class="pattern-name">Time-window difference</span>
-            <span class="pattern-count">1</span>
-          </div>
-          <div class="pattern-row">
-            <span class="pattern-short">P4</span>
-            <span class="pattern-name">Aggregation difference</span>
-            <span class="pattern-count">2</span>
-          </div>
-          <div class="pattern-row">
-            <span class="pattern-short">P5</span>
-            <span class="pattern-name">Source-table difference</span>
-            <span class="pattern-count">1</span>
-          </div>
-      </div>
+      <table class="pattern-ledger">
+        <caption>Divergence patterns proven across all candidates.</caption>
+        <tbody>
+            <tr>
+              <td class="pattern-short">P1</td>
+              <th scope="row" class="pattern-name">Filter difference</th>
+              <td class="pattern-count">11</td>
+            </tr>
+            <tr>
+              <td class="pattern-short">P2</td>
+              <th scope="row" class="pattern-name">Join-grain difference</th>
+              <td class="pattern-count">1</td>
+            </tr>
+            <tr>
+              <td class="pattern-short">P3</td>
+              <th scope="row" class="pattern-name">Time-window difference</th>
+              <td class="pattern-count">1</td>
+            </tr>
+            <tr>
+              <td class="pattern-short">P4</td>
+              <th scope="row" class="pattern-name">Aggregation difference</th>
+              <td class="pattern-count">2</td>
+            </tr>
+            <tr>
+              <td class="pattern-short">P5</td>
+              <th scope="row" class="pattern-name">Source-table difference</th>
+              <td class="pattern-count">1</td>
+            </tr>
+        </tbody>
+      </table>
 
       <p class="note">UNKNOWN is an honest “can’t decide” outcome from deterministic evidence, never a guess.</p>
     </section>
 
     <section class="panel canonical-panel" aria-labelledby="ruling-heading">
-      <div class="section-heading">
-        <p class="eyebrow">The Ruling</p>
-        <h2 id="ruling-heading">Canonical metric definition</h2>
-      </div>
+      <h2 id="ruling-heading">The ruling</h2>
 
       <article class="canonical-card">
         <div class="canonical-header">
@@ -839,42 +882,39 @@ thead th {
         </div>
 
         <dl class="meta-grid">
-          <div>
-            <dt>Asset URN</dt>
-            <dd><code>not recorded</code></dd>
-          </div>
-          <div>
-            <dt>dbt unique id</dt>
-            <dd><code>model.metriccourt_demo.fct_revenue</code></dd>
-          </div>
-          <div>
-            <dt>SQL path</dt>
-            <dd><code>models/marts/revenue/fct_revenue.sql</code></dd>
-          </div>
-          <div>
-            <dt>Grain</dt>
-            <dd>month</dd>
-          </div>
-          <div>
-            <dt>Owner</dt>
-            <dd>data-governance@metriccourt.local</dd>
-          </div>
-          <div>
-            <dt>Glossary-term URN</dt>
-            <dd><code>not written</code></dd>
-          </div>
-          <div>
-            <dt>Required filters</dt>
-            <dd><ul class="inline-list">        <li><code>status</code></li>        <li><code>test_account</code></li>        <li><code>soft_delete</code></li>        <li><code>refund</code></li>    </ul></dd>
-          </div>
-          <div>
-            <dt>Source assets</dt>
-            <dd><ul class="inline-list">        <li><code>metriccourt.staging.stg_orders</code></li>    </ul></dd>
-          </div>
+          
+                <div>
+        <dt>dbt unique id</dt>
+        <dd><code>model.metriccourt_demo.fct_revenue</code></dd>
+      </div>
+                <div>
+        <dt>SQL path</dt>
+        <dd><code>models/marts/revenue/fct_revenue.sql</code></dd>
+      </div>
+                <div>
+        <dt>Grain</dt>
+        <dd>month</dd>
+      </div>
+                <div>
+        <dt>Owner</dt>
+        <dd>data-governance@metriccourt.local</dd>
+      </div>
+                <div>
+        <dt>Glossary-term URN</dt>
+        <dd><code>not written</code></dd>
+      </div>
+            <div>
+              <dt>Required filters</dt>
+              <dd><ul class="inline-list">        <li><code>status</code></li>        <li><code>test_account</code></li>        <li><code>soft_delete</code></li>        <li><code>refund</code></li>    </ul></dd>
+            </div>
+            <div>
+              <dt>Source assets</dt>
+              <dd><ul class="inline-list">        <li><code>metriccourt.staging.stg_orders</code></li>    </ul></dd>
+            </div>
         </dl>
 
         <div class="definition-box">
-          <h4>Canonical definition</h4>
+          <h4>Definition</h4>
           <div class="definition-body">
             <h3>Canonical definition: `revenue`</h3>
 <ul>
@@ -908,7 +948,7 @@ group by revenue_month</code></pre>
         </div>
 
         <div class="sql-box">
-          <h4>Pretty canonical SQL</h4>
+          <h4>Canonical SQL</h4>
           <pre><code>WITH paid_orders AS (
   SELECT
     CAST(DATE_TRUNC(&#39;MONTH&#39;, paid_at) AS DATE) AS revenue_month,
@@ -931,10 +971,7 @@ GROUP BY
     </section>
 
     <section class="asset-verdicts" aria-labelledby="asset-verdicts-heading">
-      <div class="section-heading">
-        <p class="eyebrow">Per-asset verdict cards</p>
-        <h2 id="asset-verdicts-heading">Candidate assets before the court</h2>
-      </div>
+      <h2 id="asset-verdicts-heading">The candidates</h2>
 
         <article id="asset-1-model-metriccourt_demo-rev_items" class="panel asset-card status-divergent" data-asset-id="model.metriccourt_demo.rev_items">
           <header class="asset-card-header">
@@ -948,54 +985,32 @@ GROUP BY
           </header>
 
           <dl class="meta-grid compact">
-            <div>
-              <dt>DataHub URN</dt>
-              <dd><code>not recorded</code></dd>
-            </div>
-            <div>
-              <dt>dbt unique id</dt>
-              <dd><code>model.metriccourt_demo.rev_items</code></dd>
-            </div>
-            <div>
-              <dt>SQL path</dt>
-              <dd><code>models/marts/revenue/rev_items.sql</code></dd>
-            </div>
+            
+                  <div>
+        <dt>SQL path</dt>
+        <dd><code>models/marts/revenue/rev_items.sql</code></dd>
+      </div>
           </dl>
 
-          <div class="chip-row" aria-label="Reason codes">
-                <span class="chip">P1_FILTER_EXTRA</span>
-                <span class="chip">P2_GRAIN_FANOUT</span>
-          </div>
-
-          <div class="deterministic-summary">
-            <h4>Deterministic summary</h4>
-            <p>Candidate joins fan-out relation &#39;stg_order_items&#39; absent from the canonical, and aggregates with SUM(_q_0.net_amount) without restoring the grain — rows can multiply the measure. Candidate adds a filter absent from the canonical: `metriccourt_staging_stg_order_items.is_deleted = FALSE` (concept: soft_delete).</p>
-          </div>
 
           <div class="evidence-panel">
-            <h4>Evidence panel</h4>
-
-                <section class="finding" aria-labelledby="asset-1-model-metriccourt_demo-rev_items-finding-1">
-                  <div class="finding-header">
-                    <h5 id="asset-1-model-metriccourt_demo-rev_items-finding-1">
-                      P2 — P2_GRAIN_FANOUT
-                    </h5>
-                    <div class="finding-badges">
-                      <span>Join-grain difference</span>
-                      <span>severity: high</span>
-                      <span>confidence: proven</span>
-                    </div>
-                  </div>
-
-                  <p class="finding-summary">Candidate joins fan-out relation &#39;stg_order_items&#39; absent from the canonical, and aggregates with SUM(_q_0.net_amount) without restoring the grain — rows can multiply the measure.</p>
+              <ol class="finding-list">
+                <li class="finding" id="asset-1-model-metriccourt_demo-rev_items-finding-1">
+                  <p class="finding-claim">Candidate joins fan-out relation &#x27;stg_order_items&#x27; absent from the canonical, and aggregates with SUM(_q_0.net_amount) without restoring the grain — rows can multiply the measure.</p>
+                  <p class="finding-cite">
+                    P2_GRAIN_FANOUT
+                    <span class="sep">·</span> Join-grain difference
+                    <span class="sep">·</span> severity high
+                    <span class="sep">·</span> confidence proven
+                  </p>
 
                   <div class="fragment-grid">
                     <div class="fragment">
-                      <h6>Canonical normalized fragment <span class="line-ref">(not recorded)</span></h6>
+                      <h6>Canonical</h6>
                       <pre><code><span class="not-present">not present</span></code></pre>
                     </div>
                     <div class="fragment">
-                      <h6>Candidate normalized fragment <span class="line-ref">(lines 19–20)</span></h6>
+                      <h6>Candidate <span class="line-ref">lines 19–20</span></h6>
                       <pre><code><mark class="diff-highlight">JOIN metriccourt.staging.stg_order_items AS metriccourt_staging_stg_order_items ON _q_0.order_id = metriccourt_staging_stg_order_items.order_id</mark></code></pre>
                     </div>
                   </div>
@@ -1067,28 +1082,23 @@ group by o.revenue_month</code></pre>
                           <dd><code>sum:distinct=false:expr=net_amount</code></dd>
                       </dl>
                     </details>
-                </section>
-                <section class="finding" aria-labelledby="asset-1-model-metriccourt_demo-rev_items-finding-2">
-                  <div class="finding-header">
-                    <h5 id="asset-1-model-metriccourt_demo-rev_items-finding-2">
-                      P1 — P1_FILTER_EXTRA
-                    </h5>
-                    <div class="finding-badges">
-                      <span>Filter difference</span>
-                      <span>severity: medium</span>
-                      <span>confidence: proven</span>
-                    </div>
-                  </div>
-
-                  <p class="finding-summary">Candidate adds a filter absent from the canonical: `metriccourt_staging_stg_order_items.is_deleted = FALSE` (concept: soft_delete).</p>
+                </li>
+                <li class="finding" id="asset-1-model-metriccourt_demo-rev_items-finding-2">
+                  <p class="finding-claim">Candidate adds a filter absent from the canonical: <code>metriccourt_staging_stg_order_items.is_deleted = FALSE</code> (concept: soft_delete).</p>
+                  <p class="finding-cite">
+                    P1_FILTER_EXTRA
+                    <span class="sep">·</span> Filter difference
+                    <span class="sep">·</span> severity medium
+                    <span class="sep">·</span> confidence proven
+                  </p>
 
                   <div class="fragment-grid">
                     <div class="fragment">
-                      <h6>Canonical normalized fragment <span class="line-ref">(not recorded)</span></h6>
+                      <h6>Canonical</h6>
                       <pre><code><span class="not-present">not present</span></code></pre>
                     </div>
                     <div class="fragment">
-                      <h6>Candidate normalized fragment <span class="line-ref">(line 21)</span></h6>
+                      <h6>Candidate <span class="line-ref">line 21</span></h6>
                       <pre><code><mark class="diff-highlight">metriccourt_staging_stg_order_items.is_deleted = FALSE</mark></code></pre>
                     </div>
                   </div>
@@ -1156,7 +1166,8 @@ group by o.revenue_month</code></pre>
                           <dd><code>metriccourt_staging_stg_order_items.is_deleted = false</code></dd>
                       </dl>
                     </details>
-                </section>
+                </li>
+              </ol>
 
             <details class="sql-details full-sql">
               <summary>Full candidate SQL</summary>
@@ -1197,53 +1208,32 @@ group by o.revenue_month</code></pre>
           </header>
 
           <dl class="meta-grid compact">
-            <div>
-              <dt>DataHub URN</dt>
-              <dd><code>not recorded</code></dd>
-            </div>
-            <div>
-              <dt>dbt unique id</dt>
-              <dd><code>model.metriccourt_demo.rev_growth</code></dd>
-            </div>
-            <div>
-              <dt>SQL path</dt>
-              <dd><code>models/marts/revenue/rev_growth.sql</code></dd>
-            </div>
+            
+                  <div>
+        <dt>SQL path</dt>
+        <dd><code>models/marts/revenue/rev_growth.sql</code></dd>
+      </div>
           </dl>
 
-          <div class="chip-row" aria-label="Reason codes">
-                <span class="chip">P3_TIME_COLUMN</span>
-          </div>
-
-          <div class="deterministic-summary">
-            <h4>Deterministic summary</h4>
-            <p>Candidate buckets time by &#39;created_at&#39; — canonical uses &#39;paid_at&#39;.</p>
-          </div>
 
           <div class="evidence-panel">
-            <h4>Evidence panel</h4>
-
-                <section class="finding" aria-labelledby="asset-2-model-metriccourt_demo-rev_growth-finding-1">
-                  <div class="finding-header">
-                    <h5 id="asset-2-model-metriccourt_demo-rev_growth-finding-1">
-                      P3 — P3_TIME_COLUMN
-                    </h5>
-                    <div class="finding-badges">
-                      <span>Time-window difference</span>
-                      <span>severity: high</span>
-                      <span>confidence: proven</span>
-                    </div>
-                  </div>
-
-                  <p class="finding-summary">Candidate buckets time by &#39;created_at&#39; — canonical uses &#39;paid_at&#39;.</p>
+              <ol class="finding-list">
+                <li class="finding" id="asset-2-model-metriccourt_demo-rev_growth-finding-1">
+                  <p class="finding-claim">Candidate buckets time by &#x27;created_at&#x27; — canonical uses &#x27;paid_at&#x27;.</p>
+                  <p class="finding-cite">
+                    P3_TIME_COLUMN
+                    <span class="sep">·</span> Time-window difference
+                    <span class="sep">·</span> severity high
+                    <span class="sep">·</span> confidence proven
+                  </p>
 
                   <div class="fragment-grid">
                     <div class="fragment">
-                      <h6>Canonical normalized fragment <span class="line-ref">(line 4)</span></h6>
+                      <h6>Canonical <span class="line-ref">line 4</span></h6>
                       <pre><code>DATE_TRUNC(&#x27;MONTH&#x27;, metriccourt_staging_stg_orders.<mark class="diff-highlight">p</mark>a<mark class="diff-highlight">i</mark>d_at)</code></pre>
                     </div>
                     <div class="fragment">
-                      <h6>Candidate normalized fragment <span class="line-ref">(line 4)</span></h6>
+                      <h6>Candidate <span class="line-ref">line 4</span></h6>
                       <pre><code>DATE_TRUNC(&#x27;MONTH&#x27;, metriccourt_staging_stg_orders.<mark class="diff-highlight">cre</mark>a<mark class="diff-highlight">te</mark>d_at)</code></pre>
                     </div>
                   </div>
@@ -1305,7 +1295,8 @@ group by revenue_month</code></pre>
                           <dd><code>paid_at</code></dd>
                       </dl>
                     </details>
-                </section>
+                </li>
+              </ol>
 
             <details class="sql-details full-sql">
               <summary>Full candidate SQL</summary>
@@ -1342,54 +1333,32 @@ group by revenue_month</code></pre>
           </header>
 
           <dl class="meta-grid compact">
-            <div>
-              <dt>DataHub URN</dt>
-              <dd><code>not recorded</code></dd>
-            </div>
-            <div>
-              <dt>dbt unique id</dt>
-              <dd><code>model.metriccourt_demo.rev_ops</code></dd>
-            </div>
-            <div>
-              <dt>SQL path</dt>
-              <dd><code>models/marts/revenue/rev_ops.sql</code></dd>
-            </div>
+            
+                  <div>
+        <dt>SQL path</dt>
+        <dd><code>models/marts/revenue/rev_ops.sql</code></dd>
+      </div>
           </dl>
 
-          <div class="chip-row" aria-label="Reason codes">
-                <span class="chip">P1_FILTER_EXTRA</span>
-                <span class="chip">P1_FILTER_MISSING</span>
-          </div>
-
-          <div class="deterministic-summary">
-            <h4>Deterministic summary</h4>
-            <p>Candidate is missing the canonical filter `metriccourt_staging_stg_orders.is_test_order = FALSE` (concept: test_account). Candidate is missing the canonical filter `metriccourt_staging_stg_orders.refunded_amount = 0` (concept: refund). Candidate is missing the canonical filter `metriccourt_staging_stg_orders.status = &#39;paid&#39;` (concept: status). Candidate adds a filter absent from the canonical: `metriccourt_staging_stg_orders.status IN (&#39;paid&#39;, &#39;refunded&#39;)` (concept: status).</p>
-          </div>
 
           <div class="evidence-panel">
-            <h4>Evidence panel</h4>
-
-                <section class="finding" aria-labelledby="asset-3-model-metriccourt_demo-rev_ops-finding-1">
-                  <div class="finding-header">
-                    <h5 id="asset-3-model-metriccourt_demo-rev_ops-finding-1">
-                      P1 — P1_FILTER_MISSING
-                    </h5>
-                    <div class="finding-badges">
-                      <span>Filter difference</span>
-                      <span>severity: high</span>
-                      <span>confidence: proven</span>
-                    </div>
-                  </div>
-
-                  <p class="finding-summary">Candidate is missing the canonical filter `metriccourt_staging_stg_orders.is_test_order = FALSE` (concept: test_account).</p>
+              <ol class="finding-list">
+                <li class="finding" id="asset-3-model-metriccourt_demo-rev_ops-finding-1">
+                  <p class="finding-claim">Candidate is missing the canonical filter <code>metriccourt_staging_stg_orders.is_test_order = FALSE</code> (concept: test_account).</p>
+                  <p class="finding-cite">
+                    P1_FILTER_MISSING
+                    <span class="sep">·</span> Filter difference
+                    <span class="sep">·</span> severity high
+                    <span class="sep">·</span> confidence proven
+                  </p>
 
                   <div class="fragment-grid">
                     <div class="fragment">
-                      <h6>Canonical normalized fragment <span class="line-ref">(line 8)</span></h6>
+                      <h6>Canonical <span class="line-ref">line 8</span></h6>
                       <pre><code><mark class="diff-highlight">metriccourt_staging_stg_orders.is_test_order = FALSE</mark></code></pre>
                     </div>
                     <div class="fragment">
-                      <h6>Candidate normalized fragment <span class="line-ref">(not recorded)</span></h6>
+                      <h6>Candidate</h6>
                       <pre><code><span class="not-present">not present</span></code></pre>
                     </div>
                   </div>
@@ -1451,28 +1420,23 @@ group by revenue_month</code></pre>
                           <dd><code>metriccourt_staging_stg_orders.is_test_order = false</code></dd>
                       </dl>
                     </details>
-                </section>
-                <section class="finding" aria-labelledby="asset-3-model-metriccourt_demo-rev_ops-finding-2">
-                  <div class="finding-header">
-                    <h5 id="asset-3-model-metriccourt_demo-rev_ops-finding-2">
-                      P1 — P1_FILTER_MISSING
-                    </h5>
-                    <div class="finding-badges">
-                      <span>Filter difference</span>
-                      <span>severity: high</span>
-                      <span>confidence: proven</span>
-                    </div>
-                  </div>
-
-                  <p class="finding-summary">Candidate is missing the canonical filter `metriccourt_staging_stg_orders.refunded_amount = 0` (concept: refund).</p>
+                </li>
+                <li class="finding" id="asset-3-model-metriccourt_demo-rev_ops-finding-2">
+                  <p class="finding-claim">Candidate is missing the canonical filter <code>metriccourt_staging_stg_orders.refunded_amount = 0</code> (concept: refund).</p>
+                  <p class="finding-cite">
+                    P1_FILTER_MISSING
+                    <span class="sep">·</span> Filter difference
+                    <span class="sep">·</span> severity high
+                    <span class="sep">·</span> confidence proven
+                  </p>
 
                   <div class="fragment-grid">
                     <div class="fragment">
-                      <h6>Canonical normalized fragment <span class="line-ref">(line 10)</span></h6>
+                      <h6>Canonical <span class="line-ref">line 10</span></h6>
                       <pre><code><mark class="diff-highlight">metriccourt_staging_stg_orders.refunded_amount = 0</mark></code></pre>
                     </div>
                     <div class="fragment">
-                      <h6>Candidate normalized fragment <span class="line-ref">(not recorded)</span></h6>
+                      <h6>Candidate</h6>
                       <pre><code><span class="not-present">not present</span></code></pre>
                     </div>
                   </div>
@@ -1534,28 +1498,23 @@ group by revenue_month</code></pre>
                           <dd><code>metriccourt_staging_stg_orders.refunded_amount = 0</code></dd>
                       </dl>
                     </details>
-                </section>
-                <section class="finding" aria-labelledby="asset-3-model-metriccourt_demo-rev_ops-finding-3">
-                  <div class="finding-header">
-                    <h5 id="asset-3-model-metriccourt_demo-rev_ops-finding-3">
-                      P1 — P1_FILTER_MISSING
-                    </h5>
-                    <div class="finding-badges">
-                      <span>Filter difference</span>
-                      <span>severity: high</span>
-                      <span>confidence: proven</span>
-                    </div>
-                  </div>
-
-                  <p class="finding-summary">Candidate is missing the canonical filter `metriccourt_staging_stg_orders.status = &#39;paid&#39;` (concept: status).</p>
+                </li>
+                <li class="finding" id="asset-3-model-metriccourt_demo-rev_ops-finding-3">
+                  <p class="finding-claim">Candidate is missing the canonical filter <code>metriccourt_staging_stg_orders.status = &#x27;paid&#x27;</code> (concept: status).</p>
+                  <p class="finding-cite">
+                    P1_FILTER_MISSING
+                    <span class="sep">·</span> Filter difference
+                    <span class="sep">·</span> severity high
+                    <span class="sep">·</span> confidence proven
+                  </p>
 
                   <div class="fragment-grid">
                     <div class="fragment">
-                      <h6>Canonical normalized fragment <span class="line-ref">(line 7)</span></h6>
+                      <h6>Canonical <span class="line-ref">line 7</span></h6>
                       <pre><code><mark class="diff-highlight">metriccourt_staging_stg_orders.status = &#x27;paid&#x27;</mark></code></pre>
                     </div>
                     <div class="fragment">
-                      <h6>Candidate normalized fragment <span class="line-ref">(not recorded)</span></h6>
+                      <h6>Candidate</h6>
                       <pre><code><span class="not-present">not present</span></code></pre>
                     </div>
                   </div>
@@ -1617,28 +1576,23 @@ group by revenue_month</code></pre>
                           <dd><code>metriccourt_staging_stg_orders.status = &#39;paid&#39;</code></dd>
                       </dl>
                     </details>
-                </section>
-                <section class="finding" aria-labelledby="asset-3-model-metriccourt_demo-rev_ops-finding-4">
-                  <div class="finding-header">
-                    <h5 id="asset-3-model-metriccourt_demo-rev_ops-finding-4">
-                      P1 — P1_FILTER_EXTRA
-                    </h5>
-                    <div class="finding-badges">
-                      <span>Filter difference</span>
-                      <span>severity: medium</span>
-                      <span>confidence: proven</span>
-                    </div>
-                  </div>
-
-                  <p class="finding-summary">Candidate adds a filter absent from the canonical: `metriccourt_staging_stg_orders.status IN (&#39;paid&#39;, &#39;refunded&#39;)` (concept: status).</p>
+                </li>
+                <li class="finding" id="asset-3-model-metriccourt_demo-rev_ops-finding-4">
+                  <p class="finding-claim">Candidate adds a filter absent from the canonical: <code>metriccourt_staging_stg_orders.status IN (&#x27;paid&#x27;, &#x27;refunded&#x27;)</code> (concept: status).</p>
+                  <p class="finding-cite">
+                    P1_FILTER_EXTRA
+                    <span class="sep">·</span> Filter difference
+                    <span class="sep">·</span> severity medium
+                    <span class="sep">·</span> confidence proven
+                  </p>
 
                   <div class="fragment-grid">
                     <div class="fragment">
-                      <h6>Canonical normalized fragment <span class="line-ref">(not recorded)</span></h6>
+                      <h6>Canonical</h6>
                       <pre><code><span class="not-present">not present</span></code></pre>
                     </div>
                     <div class="fragment">
-                      <h6>Candidate normalized fragment <span class="line-ref">(line 7)</span></h6>
+                      <h6>Candidate <span class="line-ref">line 7</span></h6>
                       <pre><code><mark class="diff-highlight">metriccourt_staging_stg_orders.status IN (&#x27;paid&#x27;, &#x27;refunded&#x27;)</mark></code></pre>
                     </div>
                   </div>
@@ -1700,7 +1654,8 @@ group by revenue_month</code></pre>
                           <dd><code>metriccourt_staging_stg_orders.status in (&#39;paid&#39;, &#39;refunded&#39;)</code></dd>
                       </dl>
                     </details>
-                </section>
+                </li>
+              </ol>
 
             <details class="sql-details full-sql">
               <summary>Full candidate SQL</summary>
@@ -1735,56 +1690,32 @@ group by revenue_month</code></pre>
           </header>
 
           <dl class="meta-grid compact">
-            <div>
-              <dt>DataHub URN</dt>
-              <dd><code>not recorded</code></dd>
-            </div>
-            <div>
-              <dt>dbt unique id</dt>
-              <dd><code>model.metriccourt_demo.rev_pay</code></dd>
-            </div>
-            <div>
-              <dt>SQL path</dt>
-              <dd><code>models/marts/revenue/rev_pay.sql</code></dd>
-            </div>
+            
+                  <div>
+        <dt>SQL path</dt>
+        <dd><code>models/marts/revenue/rev_pay.sql</code></dd>
+      </div>
           </dl>
 
-          <div class="chip-row" aria-label="Reason codes">
-                <span class="chip">P1_FILTER_EXTRA</span>
-                <span class="chip">P1_FILTER_MISSING</span>
-                <span class="chip">P4_AGG_ARG</span>
-                <span class="chip">P5_SOURCE_DIVERGED</span>
-          </div>
-
-          <div class="deterministic-summary">
-            <h4>Deterministic summary</h4>
-            <p>Candidate reads from a disjoint source set (payments) — canonical reads from orders; no shared leaf source. Candidate is missing the canonical filter `metriccourt_staging_stg_orders.deleted_at IS NULL` (concept: soft_delete). Candidate is missing the canonical filter `metriccourt_staging_stg_orders.is_test_order = FALSE` (concept: test_account). Candidate is missing the canonical filter `metriccourt_staging_stg_orders.refunded_amount = 0` (concept: refund). Candidate is missing the canonical filter `metriccourt_staging_stg_orders.status = &#39;paid&#39;` (concept: status). Candidate adds a filter absent from the canonical: `metriccourt_staging_stg_payments.payment_status = &#39;paid&#39;` (concept: status). Candidate adds a filter absent from the canonical: `metriccourt_staging_stg_payments.refund_amount = 0` (concept: refund). Aggregate argument differs: canonical SUM(_q_0.net_amount) vs candidate SUM(_q_0.amount).</p>
-          </div>
 
           <div class="evidence-panel">
-            <h4>Evidence panel</h4>
-
-                <section class="finding" aria-labelledby="asset-4-model-metriccourt_demo-rev_pay-finding-1">
-                  <div class="finding-header">
-                    <h5 id="asset-4-model-metriccourt_demo-rev_pay-finding-1">
-                      P5 — P5_SOURCE_DIVERGED
-                    </h5>
-                    <div class="finding-badges">
-                      <span>Source-table difference</span>
-                      <span>severity: high</span>
-                      <span>confidence: proven</span>
-                    </div>
-                  </div>
-
-                  <p class="finding-summary">Candidate reads from a disjoint source set (payments) — canonical reads from orders; no shared leaf source.</p>
+              <ol class="finding-list">
+                <li class="finding" id="asset-4-model-metriccourt_demo-rev_pay-finding-1">
+                  <p class="finding-claim">Candidate reads from a disjoint source set (payments) — canonical reads from orders; no shared leaf source.</p>
+                  <p class="finding-cite">
+                    P5_SOURCE_DIVERGED
+                    <span class="sep">·</span> Source-table difference
+                    <span class="sep">·</span> severity high
+                    <span class="sep">·</span> confidence proven
+                  </p>
 
                   <div class="fragment-grid">
                     <div class="fragment">
-                      <h6>Canonical normalized fragment <span class="line-ref">(line 6)</span></h6>
+                      <h6>Canonical <span class="line-ref">line 6</span></h6>
                       <pre><code>metriccourt.staging.stg_<mark class="diff-highlight">ord</mark>e<mark class="diff-highlight">r</mark>s</code></pre>
                     </div>
                     <div class="fragment">
-                      <h6>Candidate normalized fragment <span class="line-ref">(line 6)</span></h6>
+                      <h6>Candidate <span class="line-ref">line 6</span></h6>
                       <pre><code>metriccourt.staging.stg_<mark class="diff-highlight">paym</mark>e<mark class="diff-highlight">nt</mark>s</code></pre>
                     </div>
                   </div>
@@ -1848,28 +1779,23 @@ group by revenue_month</code></pre>
                           <dd><code>[&#34;source.metriccourt_demo.raw.orders&#34;]</code></dd>
                       </dl>
                     </details>
-                </section>
-                <section class="finding" aria-labelledby="asset-4-model-metriccourt_demo-rev_pay-finding-2">
-                  <div class="finding-header">
-                    <h5 id="asset-4-model-metriccourt_demo-rev_pay-finding-2">
-                      P1 — P1_FILTER_MISSING
-                    </h5>
-                    <div class="finding-badges">
-                      <span>Filter difference</span>
-                      <span>severity: high</span>
-                      <span>confidence: proven</span>
-                    </div>
-                  </div>
-
-                  <p class="finding-summary">Candidate is missing the canonical filter `metriccourt_staging_stg_orders.deleted_at IS NULL` (concept: soft_delete).</p>
+                </li>
+                <li class="finding" id="asset-4-model-metriccourt_demo-rev_pay-finding-2">
+                  <p class="finding-claim">Candidate is missing the canonical filter <code>metriccourt_staging_stg_orders.deleted_at IS NULL</code> (concept: soft_delete).</p>
+                  <p class="finding-cite">
+                    P1_FILTER_MISSING
+                    <span class="sep">·</span> Filter difference
+                    <span class="sep">·</span> severity high
+                    <span class="sep">·</span> confidence proven
+                  </p>
 
                   <div class="fragment-grid">
                     <div class="fragment">
-                      <h6>Canonical normalized fragment <span class="line-ref">(line 9)</span></h6>
+                      <h6>Canonical <span class="line-ref">line 9</span></h6>
                       <pre><code><mark class="diff-highlight">metriccourt_staging_stg_orders.deleted_at IS NULL</mark></code></pre>
                     </div>
                     <div class="fragment">
-                      <h6>Candidate normalized fragment <span class="line-ref">(not recorded)</span></h6>
+                      <h6>Candidate</h6>
                       <pre><code><span class="not-present">not present</span></code></pre>
                     </div>
                   </div>
@@ -1931,28 +1857,23 @@ group by revenue_month</code></pre>
                           <dd><code>metriccourt_staging_stg_orders.deleted_at is null</code></dd>
                       </dl>
                     </details>
-                </section>
-                <section class="finding" aria-labelledby="asset-4-model-metriccourt_demo-rev_pay-finding-3">
-                  <div class="finding-header">
-                    <h5 id="asset-4-model-metriccourt_demo-rev_pay-finding-3">
-                      P1 — P1_FILTER_MISSING
-                    </h5>
-                    <div class="finding-badges">
-                      <span>Filter difference</span>
-                      <span>severity: high</span>
-                      <span>confidence: proven</span>
-                    </div>
-                  </div>
-
-                  <p class="finding-summary">Candidate is missing the canonical filter `metriccourt_staging_stg_orders.is_test_order = FALSE` (concept: test_account).</p>
+                </li>
+                <li class="finding" id="asset-4-model-metriccourt_demo-rev_pay-finding-3">
+                  <p class="finding-claim">Candidate is missing the canonical filter <code>metriccourt_staging_stg_orders.is_test_order = FALSE</code> (concept: test_account).</p>
+                  <p class="finding-cite">
+                    P1_FILTER_MISSING
+                    <span class="sep">·</span> Filter difference
+                    <span class="sep">·</span> severity high
+                    <span class="sep">·</span> confidence proven
+                  </p>
 
                   <div class="fragment-grid">
                     <div class="fragment">
-                      <h6>Canonical normalized fragment <span class="line-ref">(line 8)</span></h6>
+                      <h6>Canonical <span class="line-ref">line 8</span></h6>
                       <pre><code><mark class="diff-highlight">metriccourt_staging_stg_orders.is_test_order = FALSE</mark></code></pre>
                     </div>
                     <div class="fragment">
-                      <h6>Candidate normalized fragment <span class="line-ref">(not recorded)</span></h6>
+                      <h6>Candidate</h6>
                       <pre><code><span class="not-present">not present</span></code></pre>
                     </div>
                   </div>
@@ -2014,28 +1935,23 @@ group by revenue_month</code></pre>
                           <dd><code>metriccourt_staging_stg_orders.is_test_order = false</code></dd>
                       </dl>
                     </details>
-                </section>
-                <section class="finding" aria-labelledby="asset-4-model-metriccourt_demo-rev_pay-finding-4">
-                  <div class="finding-header">
-                    <h5 id="asset-4-model-metriccourt_demo-rev_pay-finding-4">
-                      P1 — P1_FILTER_MISSING
-                    </h5>
-                    <div class="finding-badges">
-                      <span>Filter difference</span>
-                      <span>severity: high</span>
-                      <span>confidence: proven</span>
-                    </div>
-                  </div>
-
-                  <p class="finding-summary">Candidate is missing the canonical filter `metriccourt_staging_stg_orders.refunded_amount = 0` (concept: refund).</p>
+                </li>
+                <li class="finding" id="asset-4-model-metriccourt_demo-rev_pay-finding-4">
+                  <p class="finding-claim">Candidate is missing the canonical filter <code>metriccourt_staging_stg_orders.refunded_amount = 0</code> (concept: refund).</p>
+                  <p class="finding-cite">
+                    P1_FILTER_MISSING
+                    <span class="sep">·</span> Filter difference
+                    <span class="sep">·</span> severity high
+                    <span class="sep">·</span> confidence proven
+                  </p>
 
                   <div class="fragment-grid">
                     <div class="fragment">
-                      <h6>Canonical normalized fragment <span class="line-ref">(line 10)</span></h6>
+                      <h6>Canonical <span class="line-ref">line 10</span></h6>
                       <pre><code><mark class="diff-highlight">metriccourt_staging_stg_orders.refunded_amount = 0</mark></code></pre>
                     </div>
                     <div class="fragment">
-                      <h6>Candidate normalized fragment <span class="line-ref">(not recorded)</span></h6>
+                      <h6>Candidate</h6>
                       <pre><code><span class="not-present">not present</span></code></pre>
                     </div>
                   </div>
@@ -2097,28 +2013,23 @@ group by revenue_month</code></pre>
                           <dd><code>metriccourt_staging_stg_orders.refunded_amount = 0</code></dd>
                       </dl>
                     </details>
-                </section>
-                <section class="finding" aria-labelledby="asset-4-model-metriccourt_demo-rev_pay-finding-5">
-                  <div class="finding-header">
-                    <h5 id="asset-4-model-metriccourt_demo-rev_pay-finding-5">
-                      P1 — P1_FILTER_MISSING
-                    </h5>
-                    <div class="finding-badges">
-                      <span>Filter difference</span>
-                      <span>severity: high</span>
-                      <span>confidence: proven</span>
-                    </div>
-                  </div>
-
-                  <p class="finding-summary">Candidate is missing the canonical filter `metriccourt_staging_stg_orders.status = &#39;paid&#39;` (concept: status).</p>
+                </li>
+                <li class="finding" id="asset-4-model-metriccourt_demo-rev_pay-finding-5">
+                  <p class="finding-claim">Candidate is missing the canonical filter <code>metriccourt_staging_stg_orders.status = &#x27;paid&#x27;</code> (concept: status).</p>
+                  <p class="finding-cite">
+                    P1_FILTER_MISSING
+                    <span class="sep">·</span> Filter difference
+                    <span class="sep">·</span> severity high
+                    <span class="sep">·</span> confidence proven
+                  </p>
 
                   <div class="fragment-grid">
                     <div class="fragment">
-                      <h6>Canonical normalized fragment <span class="line-ref">(line 7)</span></h6>
+                      <h6>Canonical <span class="line-ref">line 7</span></h6>
                       <pre><code><mark class="diff-highlight">metriccourt_staging_stg_orders.status = &#x27;paid&#x27;</mark></code></pre>
                     </div>
                     <div class="fragment">
-                      <h6>Candidate normalized fragment <span class="line-ref">(not recorded)</span></h6>
+                      <h6>Candidate</h6>
                       <pre><code><span class="not-present">not present</span></code></pre>
                     </div>
                   </div>
@@ -2180,28 +2091,23 @@ group by revenue_month</code></pre>
                           <dd><code>metriccourt_staging_stg_orders.status = &#39;paid&#39;</code></dd>
                       </dl>
                     </details>
-                </section>
-                <section class="finding" aria-labelledby="asset-4-model-metriccourt_demo-rev_pay-finding-6">
-                  <div class="finding-header">
-                    <h5 id="asset-4-model-metriccourt_demo-rev_pay-finding-6">
-                      P1 — P1_FILTER_EXTRA
-                    </h5>
-                    <div class="finding-badges">
-                      <span>Filter difference</span>
-                      <span>severity: medium</span>
-                      <span>confidence: proven</span>
-                    </div>
-                  </div>
-
-                  <p class="finding-summary">Candidate adds a filter absent from the canonical: `metriccourt_staging_stg_payments.payment_status = &#39;paid&#39;` (concept: status).</p>
+                </li>
+                <li class="finding" id="asset-4-model-metriccourt_demo-rev_pay-finding-6">
+                  <p class="finding-claim">Candidate adds a filter absent from the canonical: <code>metriccourt_staging_stg_payments.payment_status = &#x27;paid&#x27;</code> (concept: status).</p>
+                  <p class="finding-cite">
+                    P1_FILTER_EXTRA
+                    <span class="sep">·</span> Filter difference
+                    <span class="sep">·</span> severity medium
+                    <span class="sep">·</span> confidence proven
+                  </p>
 
                   <div class="fragment-grid">
                     <div class="fragment">
-                      <h6>Canonical normalized fragment <span class="line-ref">(not recorded)</span></h6>
+                      <h6>Canonical</h6>
                       <pre><code><span class="not-present">not present</span></code></pre>
                     </div>
                     <div class="fragment">
-                      <h6>Candidate normalized fragment <span class="line-ref">(line 7)</span></h6>
+                      <h6>Candidate <span class="line-ref">line 7</span></h6>
                       <pre><code><mark class="diff-highlight">metriccourt_staging_stg_payments.payment_status = &#x27;paid&#x27;</mark></code></pre>
                     </div>
                   </div>
@@ -2263,28 +2169,23 @@ group by revenue_month</code></pre>
                           <dd><code>metriccourt_staging_stg_payments.payment_status = &#39;paid&#39;</code></dd>
                       </dl>
                     </details>
-                </section>
-                <section class="finding" aria-labelledby="asset-4-model-metriccourt_demo-rev_pay-finding-7">
-                  <div class="finding-header">
-                    <h5 id="asset-4-model-metriccourt_demo-rev_pay-finding-7">
-                      P1 — P1_FILTER_EXTRA
-                    </h5>
-                    <div class="finding-badges">
-                      <span>Filter difference</span>
-                      <span>severity: medium</span>
-                      <span>confidence: proven</span>
-                    </div>
-                  </div>
-
-                  <p class="finding-summary">Candidate adds a filter absent from the canonical: `metriccourt_staging_stg_payments.refund_amount = 0` (concept: refund).</p>
+                </li>
+                <li class="finding" id="asset-4-model-metriccourt_demo-rev_pay-finding-7">
+                  <p class="finding-claim">Candidate adds a filter absent from the canonical: <code>metriccourt_staging_stg_payments.refund_amount = 0</code> (concept: refund).</p>
+                  <p class="finding-cite">
+                    P1_FILTER_EXTRA
+                    <span class="sep">·</span> Filter difference
+                    <span class="sep">·</span> severity medium
+                    <span class="sep">·</span> confidence proven
+                  </p>
 
                   <div class="fragment-grid">
                     <div class="fragment">
-                      <h6>Canonical normalized fragment <span class="line-ref">(not recorded)</span></h6>
+                      <h6>Canonical</h6>
                       <pre><code><span class="not-present">not present</span></code></pre>
                     </div>
                     <div class="fragment">
-                      <h6>Candidate normalized fragment <span class="line-ref">(line 8)</span></h6>
+                      <h6>Candidate <span class="line-ref">line 8</span></h6>
                       <pre><code><mark class="diff-highlight">metriccourt_staging_stg_payments.refund_amount = 0</mark></code></pre>
                     </div>
                   </div>
@@ -2346,28 +2247,23 @@ group by revenue_month</code></pre>
                           <dd><code>metriccourt_staging_stg_payments.refund_amount = 0</code></dd>
                       </dl>
                     </details>
-                </section>
-                <section class="finding" aria-labelledby="asset-4-model-metriccourt_demo-rev_pay-finding-8">
-                  <div class="finding-header">
-                    <h5 id="asset-4-model-metriccourt_demo-rev_pay-finding-8">
-                      P4 — P4_AGG_ARG
-                    </h5>
-                    <div class="finding-badges">
-                      <span>Aggregation difference</span>
-                      <span>severity: high</span>
-                      <span>confidence: proven</span>
-                    </div>
-                  </div>
-
-                  <p class="finding-summary">Aggregate argument differs: canonical SUM(_q_0.net_amount) vs candidate SUM(_q_0.amount).</p>
+                </li>
+                <li class="finding" id="asset-4-model-metriccourt_demo-rev_pay-finding-8">
+                  <p class="finding-claim">Aggregate argument differs: canonical SUM(_q_0.net_amount) vs candidate SUM(_q_0.amount).</p>
+                  <p class="finding-cite">
+                    P4_AGG_ARG
+                    <span class="sep">·</span> Aggregation difference
+                    <span class="sep">·</span> severity high
+                    <span class="sep">·</span> confidence proven
+                  </p>
 
                   <div class="fragment-grid">
                     <div class="fragment">
-                      <h6>Canonical normalized fragment <span class="line-ref">(line 16)</span></h6>
+                      <h6>Canonical <span class="line-ref">line 16</span></h6>
                       <pre><code>SUM(_q_0.<mark class="diff-highlight">net_</mark>amount)</code></pre>
                     </div>
                     <div class="fragment">
-                      <h6>Candidate normalized fragment <span class="line-ref">(line 14)</span></h6>
+                      <h6>Candidate <span class="line-ref">line 14</span></h6>
                       <pre><code>SUM(_q_0.amount)</code></pre>
                     </div>
                   </div>
@@ -2431,7 +2327,8 @@ group by revenue_month</code></pre>
                           <dd><code>net_amount</code></dd>
                       </dl>
                     </details>
-                </section>
+                </li>
+              </ol>
 
             <details class="sql-details full-sql">
               <summary>Full candidate SQL</summary>
@@ -2466,53 +2363,32 @@ group by revenue_month</code></pre>
           </header>
 
           <dl class="meta-grid compact">
-            <div>
-              <dt>DataHub URN</dt>
-              <dd><code>not recorded</code></dd>
-            </div>
-            <div>
-              <dt>dbt unique id</dt>
-              <dd><code>model.metriccourt_demo.rev_gross</code></dd>
-            </div>
-            <div>
-              <dt>SQL path</dt>
-              <dd><code>models/marts/revenue/rev_gross.sql</code></dd>
-            </div>
+            
+                  <div>
+        <dt>SQL path</dt>
+        <dd><code>models/marts/revenue/rev_gross.sql</code></dd>
+      </div>
           </dl>
 
-          <div class="chip-row" aria-label="Reason codes">
-                <span class="chip">P4_AGG_ARG</span>
-          </div>
-
-          <div class="deterministic-summary">
-            <h4>Deterministic summary</h4>
-            <p>Aggregate argument differs: canonical SUM(_q_0.net_amount) vs candidate SUM(_q_0.gross_amount).</p>
-          </div>
 
           <div class="evidence-panel">
-            <h4>Evidence panel</h4>
-
-                <section class="finding" aria-labelledby="asset-5-model-metriccourt_demo-rev_gross-finding-1">
-                  <div class="finding-header">
-                    <h5 id="asset-5-model-metriccourt_demo-rev_gross-finding-1">
-                      P4 — P4_AGG_ARG
-                    </h5>
-                    <div class="finding-badges">
-                      <span>Aggregation difference</span>
-                      <span>severity: high</span>
-                      <span>confidence: proven</span>
-                    </div>
-                  </div>
-
-                  <p class="finding-summary">Aggregate argument differs: canonical SUM(_q_0.net_amount) vs candidate SUM(_q_0.gross_amount).</p>
+              <ol class="finding-list">
+                <li class="finding" id="asset-5-model-metriccourt_demo-rev_gross-finding-1">
+                  <p class="finding-claim">Aggregate argument differs: canonical SUM(_q_0.net_amount) vs candidate SUM(_q_0.gross_amount).</p>
+                  <p class="finding-cite">
+                    P4_AGG_ARG
+                    <span class="sep">·</span> Aggregation difference
+                    <span class="sep">·</span> severity high
+                    <span class="sep">·</span> confidence proven
+                  </p>
 
                   <div class="fragment-grid">
                     <div class="fragment">
-                      <h6>Canonical normalized fragment <span class="line-ref">(line 16)</span></h6>
+                      <h6>Canonical <span class="line-ref">line 16</span></h6>
                       <pre><code>SUM(_q_0.<mark class="diff-highlight">net</mark>_amount)</code></pre>
                     </div>
                     <div class="fragment">
-                      <h6>Candidate normalized fragment <span class="line-ref">(line 16)</span></h6>
+                      <h6>Candidate <span class="line-ref">line 16</span></h6>
                       <pre><code>SUM(_q_0.<mark class="diff-highlight">gross</mark>_amount)</code></pre>
                     </div>
                   </div>
@@ -2578,7 +2454,8 @@ group by revenue_month</code></pre>
                           <dd><code>net_amount</code></dd>
                       </dl>
                     </details>
-                </section>
+                </li>
+              </ol>
 
             <details class="sql-details full-sql">
               <summary>Full candidate SQL</summary>
@@ -2606,10 +2483,7 @@ group by revenue_month</code></pre>
     </section>
 
     <section class="panel exhibit-matrix" aria-labelledby="exhibit-heading">
-      <div class="section-heading">
-        <p class="eyebrow">Exhibit table</p>
-        <h2 id="exhibit-heading">Assets × reason-codes matrix</h2>
-      </div>
+      <h2 id="exhibit-heading">Exhibit A — assets × reason codes</h2>
 
       <div class="table-scroll">
         <table>
@@ -2822,10 +2696,7 @@ group by revenue_month</code></pre>
     </section>
 
     <section class="panel seed-evidence" aria-labelledby="seed-heading">
-      <div class="section-heading">
-        <p class="eyebrow">Seed-verified evidence</p>
-        <h2 id="seed-heading">Headline numbers captured during the run</h2>
-      </div>
+      <h2 id="seed-heading">Seed-verified evidence</h2>
 
       <p class="caption">Numbers below were verified against the seeded warehouse in CI, not re-executed at render time.</p>
 
@@ -3056,10 +2927,7 @@ group by revenue_month</code></pre>
     </section>
 
     <section class="panel datahub-receipt" aria-labelledby="datahub-heading">
-      <div class="section-heading">
-        <p class="eyebrow">DataHub write-back receipt</p>
-        <h2 id="datahub-heading">Governance updates recorded by the run</h2>
-      </div>
+      <h2 id="datahub-heading">DataHub write-back receipt</h2>
 
         <p class="note">No DataHub write-back result was attached to this run result.</p>
     </section>
@@ -3080,12 +2948,12 @@ DataHub write-back receipts are reported as recorded by the run result; the rend
       <h2 id="versions-heading">Tool versions</h2>
       <ul class="version-list">
           <li><code>python</code> 3.12.12</li>
-          <li><code>pydantic</code> 2.11.10</li>
+          <li><code>pydantic</code> 2.13.4</li>
           <li><code>jinja2</code> 3.1.6</li>
           <li><code>sqlglot</code> 30.12.0</li>
           <li><code>typer</code> 0.27.0</li>
       </ul>
-      <p>Repository: <a href="https://github.com/bcscorp/metriccourt">https://github.com/bcscorp/metriccourt</a></p>
+      <p>Repository: <a href="https://github.com/itsbariscan/metriccourt">https://github.com/itsbariscan/metriccourt</a></p>
     </section>
   </footer>
 </body>

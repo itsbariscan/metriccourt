@@ -45,7 +45,7 @@ flowchart LR
 ## Quickstart (5 commands)
 
 ```bash
-git clone <this-repo> metriccourt && cd metriccourt
+git clone https://github.com/itsbariscan/metriccourt && cd metriccourt
 python3.12 -m venv .venv && .venv/bin/pip install -e ".[dev,datahub]" \
     pydantic-settings dbt-core dbt-postgres psycopg2-binary 'acryl-datahub[dbt,postgres]'
 scripts/setup_datahub.sh     # DataHub OSS quickstart (slow first time: image pulls)
@@ -80,9 +80,8 @@ Set up by WP-01 (`scripts/setup_datahub.sh`, `scripts/demo_up.sh`, `demo/docker-
 
 | What | Value |
 | --- | --- |
-| `acryl-datahub` version | `1.3.1.7.post3` |
-| `datahub --version` output | `acryl-datahub, version 1.3.1.7.post3` |
-| Quickstart image tag | pinned by the CLI to its own version (`v1.3.1.7` for `acryldata/datahub-*` images); verify with `docker ps` after the first quickstart run |
+| `acryl-datahub` version | `1.6.0.15` (last verified end-to-end 2026-08-10; the write path has stayed green across `1.3.1.7` → `1.6.0.15`) |
+| Quickstart image tag | chosen by the CLI's own quickstart version map, **not** by the installed CLI version — `1.6.0.15` resolves `docker_tag=v1.7.0` for `acryldata/datahub-*`. Verify with `docker ps` after the first quickstart run |
 | Docker Desktop RAM | 12 GB (`docker info` reports MemTotal 12601012224 bytes ~ 11.7 GiB) |
 | GMS health endpoint | `http://localhost:8080/health` (returns HTTP 200 when up; used by `scripts/assert_datahub.sh health`) |
 | GraphQL endpoint | `http://localhost:8080/api/graphql` |

@@ -1,5 +1,10 @@
 # MetricCourt — Devpost Submission Draft (WP-20a)
 
+> **SUPERSEDED — do not paste from this file.** The final, placeholder-free submission copy is
+> `docs/devpost_submission.md`. This draft is kept for its planning notes only; its stack version
+> numbers (`acryl-datahub 1.3.1.7.post3`, GMS `v1.5.0.6`) are stale — the shipped stack is
+> `acryl-datahub 1.6.0.15` against quickstart `v1.7.0`.
+
 Draft of every Devpost submission-form field for **Build with DataHub: The Agent Hackathon**.
 Copy each block into the matching field on the live form. Every factual claim below is grounded in
 what is **committed in this repo** — `docs/writepath_spike.md` (write-path gate, GREEN) and

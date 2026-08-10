@@ -1,3 +1,14 @@
+{# A metadata row renders only when it has a value. A report that prints
+   "not recorded" next to every empty field reads as filler; omitting the row
+   says the same thing and keeps the eye on what is actually there. #}
+{% macro meta_row(label, value, mono=True) -%}
+  {%- if value %}
+      <div>
+        <dt>{{ label }}</dt>
+        <dd>{% if mono %}<code>{{ value }}</code>{% else %}{{ value }}{% endif %}</dd>
+      </div>
+  {%- endif %}
+{%- endmacro %}
 {% macro comma_list(items, empty_text) -%}
   {%- if items -%}
     <ul class="inline-list">
@@ -25,72 +36,59 @@
   <a class="skip-link" href="#main">Skip to verdict report</a>
 
   <header class="masthead" role="banner">
-    <div class="court-kicker">Verdict report</div>
     <h1>MetricCourt — In re: <em>{{ metric.name }}</em></h1>
-    <p class="subtitle">A deterministic reconciliation ruling for dbt metric semantics and DataHub governance.</p>
-
-    <dl class="docket-grid" aria-label="Docket line">
-      <div>
-        <dt>Run id</dt>
-        <dd><code>{{ run_id }}</code></dd>
-      </div>
-      <div>
-        <dt>Timestamp</dt>
-        <dd><time datetime="{{ generated_at }}">{{ generated_at }}</time></dd>
-      </div>
-      <div>
-        <dt>Mode</dt>
-        <dd>{{ docket.mode }}</dd>
-      </div>
-      <div>
-        <dt>LLM</dt>
-        <dd>{{ docket.llm }}</dd>
-      </div>
-      <div>
-        <dt>DataHub URL</dt>
-        <dd>{{ docket.datahub_url }}</dd>
-      </div>
-      <div>
-        <dt>Manifest path</dt>
-        <dd><code>{{ docket.manifest_path }}</code></dd>
-      </div>
-    </dl>
+    <p class="charge">
+      {{ summary.asset_count }} candidate asset{{ "" if summary.asset_count == 1 else "s" }}
+      tried against the canonical definition of <em>{{ metric.name }}</em>.
+    </p>
+    <p class="docket-line">
+      <code>{{ run_id }}</code>
+      <span class="sep">·</span> <time datetime="{{ generated_at }}">{{ generated_at_display }}</time>
+      <span class="sep">·</span> {{ docket.mode }}, LLM {{ docket.llm }}
+      {%- if docket.datahub_url %}<span class="sep">·</span> {{ docket.datahub_url }}{% endif %}
+      {%- if docket.manifest_path %}<span class="sep">·</span> <code>{{ docket.manifest_path }}</code>{% endif %}
+    </p>
   </header>
 
   <main id="main" class="page-shell">
     <section class="panel verdict-summary" aria-labelledby="summary-heading">
-      <div class="section-heading">
-        <p class="eyebrow">Verdict summary</p>
-        <h2 id="summary-heading">Findings at a glance</h2>
+      <h2 id="summary-heading">Findings</h2>
+
+      {# The headline is whichever verdict actually happened; empty buckets are a
+         footnote, not three equal tiles. #}
+      <div class="tally" aria-label="Verdict counts">
+        {% for card in summary.status_cards if card.count %}
+          <p class="tally-line status-{{ card.status }}">
+            <span class="tally-count">{{ card.count }}</span>
+            <span class="tally-label">{{ card.label }}</span>
+          </p>
+        {% endfor %}
+        {% set empties = summary.status_cards | rejectattr("count") | list %}
+        {% if empties %}
+          <p class="tally-empties">
+            {% for card in empties %}{{ card.count }} {{ card.label|lower }}{{ " · " if not loop.last }}{% endfor %}
+          </p>
+        {% endif %}
       </div>
 
-      <div class="summary-cards" aria-label="Verdict counts">
-        {% for card in summary.status_cards %}
-          <article class="summary-card status-{{ card.status }}">
-            <span class="summary-count">{{ card.count }}</span>
-            <span class="summary-label">{{ card.label }}</span>
-          </article>
-        {% endfor %}
-      </div>
-
-      <div class="pattern-ledger" aria-label="Per-pattern counts">
-        {% for pattern in summary.pattern_counts %}
-          <div class="pattern-row">
-            <span class="pattern-short">{{ pattern.short }}</span>
-            <span class="pattern-name">{{ pattern.label }}</span>
-            <span class="pattern-count">{{ pattern.count }}</span>
-          </div>
-        {% endfor %}
-      </div>
+      <table class="pattern-ledger">
+        <caption>Divergence patterns proven across all candidates.</caption>
+        <tbody>
+          {% for pattern in summary.pattern_counts %}
+            <tr{{ ' class="zero"'|safe if not pattern.count }}>
+              <td class="pattern-short">{{ pattern.short }}</td>
+              <th scope="row" class="pattern-name">{{ pattern.label }}</th>
+              <td class="pattern-count">{{ pattern.count }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
 
       <p class="note">UNKNOWN is an honest “can’t decide” outcome from deterministic evidence, never a guess.</p>
     </section>
 
     <section class="panel canonical-panel" aria-labelledby="ruling-heading">
-      <div class="section-heading">
-        <p class="eyebrow">The Ruling</p>
-        <h2 id="ruling-heading">Canonical metric definition</h2>
-      </div>
+      <h2 id="ruling-heading">The ruling</h2>
 
       <article class="canonical-card">
         <div class="canonical-header">
@@ -102,59 +100,42 @@
         </div>
 
         <dl class="meta-grid">
-          <div>
-            <dt>Asset URN</dt>
-            <dd><code>{{ canonical.datahub_urn }}</code></dd>
-          </div>
-          <div>
-            <dt>dbt unique id</dt>
-            <dd><code>{{ canonical.dbt_unique_id }}</code></dd>
-          </div>
-          <div>
-            <dt>SQL path</dt>
-            <dd><code>{{ canonical.sql_path }}</code></dd>
-          </div>
-          <div>
-            <dt>Grain</dt>
-            <dd>{{ canonical.grain }}</dd>
-          </div>
-          <div>
-            <dt>Owner</dt>
-            <dd>{{ canonical.owner }}</dd>
-          </div>
-          <div>
-            <dt>Glossary-term URN</dt>
-            <dd><code>{{ canonical.glossary_term_urn }}</code></dd>
-          </div>
-          <div>
-            <dt>Required filters</dt>
-            <dd>{{ comma_list(canonical.required_filters, "none recorded") }}</dd>
-          </div>
-          <div>
-            <dt>Source assets</dt>
-            <dd>{{ comma_list(canonical.source_assets, "none recorded") }}</dd>
-          </div>
+          {{ meta_row("Asset URN", canonical.datahub_urn) }}
+          {{ meta_row("dbt unique id", canonical.dbt_unique_id) }}
+          {{ meta_row("SQL path", canonical.sql_path) }}
+          {{ meta_row("Grain", canonical.grain, mono=False) }}
+          {{ meta_row("Owner", canonical.owner, mono=False) }}
+          {{ meta_row("Glossary-term URN", canonical.glossary_term_urn) }}
+          {% if canonical.required_filters %}
+            <div>
+              <dt>Required filters</dt>
+              <dd>{{ comma_list(canonical.required_filters, "") }}</dd>
+            </div>
+          {% endif %}
+          {% if canonical.source_assets %}
+            <div>
+              <dt>Source assets</dt>
+              <dd>{{ comma_list(canonical.source_assets, "") }}</dd>
+            </div>
+          {% endif %}
         </dl>
 
         <div class="definition-box">
-          <h4>Canonical definition</h4>
+          <h4>Definition</h4>
           <div class="definition-body">
             {{ canonical.definition_html|safe }}
           </div>
         </div>
 
         <div class="sql-box">
-          <h4>Pretty canonical SQL</h4>
+          <h4>Canonical SQL</h4>
           <pre><code>{{ canonical.pretty_sql }}</code></pre>
         </div>
       </article>
     </section>
 
     <section class="asset-verdicts" aria-labelledby="asset-verdicts-heading">
-      <div class="section-heading">
-        <p class="eyebrow">Per-asset verdict cards</p>
-        <h2 id="asset-verdicts-heading">Candidate assets before the court</h2>
-      </div>
+      <h2 id="asset-verdicts-heading">The candidates</h2>
 
       {% for card in assets %}
         <article id="{{ card.id }}" class="panel asset-card status-{{ card.status }}" data-asset-id="{{ card.asset_id }}">
@@ -168,68 +149,42 @@
             <div class="seal seal-{{ card.status }}" aria-label="Verdict: {{ card.status_label }}">{{ card.status_label }}</div>
           </header>
 
+          {# dbt unique id is already the card subtitle — no second copy. #}
           <dl class="meta-grid compact">
-            <div>
-              <dt>DataHub URN</dt>
-              <dd><code>{{ card.urn }}</code></dd>
-            </div>
-            <div>
-              <dt>dbt unique id</dt>
-              <dd><code>{{ card.dbt_unique_id }}</code></dd>
-            </div>
-            <div>
-              <dt>SQL path</dt>
-              <dd><code>{{ card.sql_path }}</code></dd>
-            </div>
+            {{ meta_row("DataHub URN", card.urn) }}
+            {{ meta_row("SQL path", card.sql_path) }}
           </dl>
 
-          <div class="chip-row" aria-label="Reason codes">
-            {% if card.reason_codes %}
-              {% for reason_code in card.reason_codes %}
-                <span class="chip">{{ reason_code }}</span>
-              {% endfor %}
-            {% else %}
-              <span class="chip quiet">NO_FINDINGS</span>
-            {% endif %}
-          </div>
+          {% if card.unknown_reason %}
+            <p class="unknown-reason"><strong>Undecided:</strong> {{ card.unknown_reason }}</p>
+          {% endif %}
 
-          <div class="deterministic-summary">
-            <h4>Deterministic summary</h4>
-            <p>{{ card.deterministic_summary }}</p>
-            {% if card.unknown_reason %}
-              <p class="unknown-reason"><strong>UNKNOWN reason:</strong> {{ card.unknown_reason }}</p>
-            {% endif %}
-          </div>
-
+          {# The per-finding sentence lives with its own evidence below, so the
+             card-level summary that concatenated them all is gone: one fact,
+             stated once, next to the proof. #}
           <div class="evidence-panel">
-            <h4>Evidence panel</h4>
-
             {% if card.findings %}
+              <ol class="finding-list">
               {% for finding in card.findings %}
-                <section class="finding" aria-labelledby="{{ card.id }}-finding-{{ loop.index }}">
-                  <div class="finding-header">
-                    <h5 id="{{ card.id }}-finding-{{ loop.index }}">
-                      {{ finding.pattern_short }} — {{ finding.reason_code }}
-                    </h5>
-                    <div class="finding-badges">
-                      <span>{{ finding.pattern_label }}</span>
-                      <span>severity: {{ finding.severity }}</span>
-                      <span>confidence: {{ finding.confidence }}</span>
-                    </div>
-                  </div>
-
-                  <p class="finding-summary">{{ finding.deterministic_summary }}</p>
+                <li class="finding" id="{{ card.id }}-finding-{{ loop.index }}">
+                  <p class="finding-claim">{{ finding.deterministic_summary_html|safe }}</p>
+                  <p class="finding-cite">
+                    {{ finding.reason_code }}
+                    <span class="sep">·</span> {{ finding.pattern_label }}
+                    <span class="sep">·</span> severity {{ finding.severity }}
+                    <span class="sep">·</span> confidence {{ finding.confidence }}
+                  </p>
                   {% if finding.narration %}
                     <p class="narration">{{ finding.narration }}</p>
                   {% endif %}
 
                   <div class="fragment-grid">
                     <div class="fragment">
-                      <h6>Canonical normalized fragment <span class="line-ref">({{ finding.canonical_lines }})</span></h6>
+                      <h6>Canonical{% if finding.canonical_lines %} <span class="line-ref">{{ finding.canonical_lines }}</span>{% endif %}</h6>
                       <pre><code>{{ finding.canonical_fragment_html|safe }}</code></pre>
                     </div>
                     <div class="fragment">
-                      <h6>Candidate normalized fragment <span class="line-ref">({{ finding.candidate_lines }})</span></h6>
+                      <h6>Candidate{% if finding.candidate_lines %} <span class="line-ref">{{ finding.candidate_lines }}</span>{% endif %}</h6>
                       <pre><code>{{ finding.candidate_fragment_html|safe }}</code></pre>
                     </div>
                   </div>
@@ -259,8 +214,9 @@
                       </dl>
                     </details>
                   {% endif %}
-                </section>
+                </li>
               {% endfor %}
+              </ol>
             {% else %}
               <p class="note">No side-by-side divergent fragment was recorded for this asset.</p>
             {% endif %}
@@ -275,10 +231,7 @@
     </section>
 
     <section class="panel exhibit-matrix" aria-labelledby="exhibit-heading">
-      <div class="section-heading">
-        <p class="eyebrow">Exhibit table</p>
-        <h2 id="exhibit-heading">Assets × reason-codes matrix</h2>
-      </div>
+      <h2 id="exhibit-heading">Exhibit A — assets × reason codes</h2>
 
       <div class="table-scroll">
         <table>
@@ -321,10 +274,7 @@
     </section>
 
     <section class="panel seed-evidence" aria-labelledby="seed-heading">
-      <div class="section-heading">
-        <p class="eyebrow">Seed-verified evidence</p>
-        <h2 id="seed-heading">Headline numbers captured during the run</h2>
-      </div>
+      <h2 id="seed-heading">Seed-verified evidence</h2>
 
       <p class="caption">Numbers below were verified against the seeded warehouse in CI, not re-executed at render time.</p>
 
@@ -385,33 +335,18 @@
     </section>
 
     <section class="panel datahub-receipt" aria-labelledby="datahub-heading">
-      <div class="section-heading">
-        <p class="eyebrow">DataHub write-back receipt</p>
-        <h2 id="datahub-heading">Governance updates recorded by the run</h2>
-      </div>
+      <h2 id="datahub-heading">DataHub write-back receipt</h2>
 
       {% if datahub_writeback.present %}
         <dl class="meta-grid compact">
-          <div>
-            <dt>Attempted</dt>
-            <dd>{{ "yes" if datahub_writeback.attempted else "no" }}</dd>
-          </div>
-          <div>
-            <dt>Glossary term</dt>
-            <dd><code>{{ datahub_writeback.glossary_term_urn or "not written" }}</code></dd>
-          </div>
-          <div>
-            <dt>Canonical tag</dt>
-            <dd><code>{{ datahub_writeback.canonical_tag_urn or "not written" }}</code></dd>
-          </div>
-          <div>
-            <dt>Nonconforming tag</dt>
-            <dd><code>{{ datahub_writeback.nonconforming_tag_urn or "not written" }}</code></dd>
-          </div>
+          {{ meta_row("Attempted", "yes" if datahub_writeback.attempted else "no", mono=False) }}
+          {{ meta_row("Glossary term", datahub_writeback.glossary_term_urn) }}
+          {{ meta_row("Canonical tag", datahub_writeback.canonical_tag_urn) }}
+          {{ meta_row("Nonconforming tag", datahub_writeback.nonconforming_tag_urn) }}
         </dl>
 
         <h3>Updated asset URNs</h3>
-        {{ comma_list(datahub_writeback.updated_asset_urns, "none recorded") }}
+        {{ comma_list(datahub_writeback.updated_asset_urns, "None — the catalog already matched this verdict.") }}
 
         {% if datahub_writeback.errors %}
           <h3>Errors</h3>
@@ -430,28 +365,18 @@
 
     {% if analytics_agent %}
       <section class="panel analytics-agent" aria-labelledby="agent-heading">
-        <div class="section-heading">
-          <p class="eyebrow">Analytics Agent loop</p>
-          <h2 id="agent-heading">Question, answer, and retrieval evidence</h2>
-        </div>
+        <h2 id="agent-heading">Analytics Agent loop</h2>
 
         <dl class="meta-grid compact">
-          <div>
-            <dt>Attempted</dt>
-            <dd>{{ "yes" if analytics_agent.attempted else "no" }}</dd>
-          </div>
-          <div>
-            <dt>Skipped reason</dt>
-            <dd>{{ analytics_agent.skipped_reason or "not skipped" }}</dd>
-          </div>
-          <div>
-            <dt>Command</dt>
-            <dd><code>{{ analytics_agent.command }}</code></dd>
-          </div>
-          <div>
-            <dt>Expected mentions hit</dt>
-            <dd>{{ comma_list(analytics_agent.expected_mentions_hit, "none recorded") }}</dd>
-          </div>
+          {{ meta_row("Attempted", "yes" if analytics_agent.attempted else "no", mono=False) }}
+          {{ meta_row("Skipped reason", analytics_agent.skipped_reason, mono=False) }}
+          {{ meta_row("Command", analytics_agent.command) }}
+          {% if analytics_agent.expected_mentions_hit %}
+            <div>
+              <dt>Expected mentions hit</dt>
+              <dd>{{ comma_list(analytics_agent.expected_mentions_hit, "") }}</dd>
+            </div>
+          {% endif %}
         </dl>
 
         <h3>Question</h3>
@@ -480,10 +405,7 @@
 
     {% if real_repo_coda %}
       <section class="panel real-repo-coda" aria-labelledby="coda-heading">
-        <div class="section-heading">
-          <p class="eyebrow">Real-repo coda</p>
-          <h2 id="coda-heading">Notes from a real repository run</h2>
-        </div>
+        <h2 id="coda-heading">Real-repo coda</h2>
         <blockquote>{{ real_repo_coda }}</blockquote>
       </section>
     {% endif %}

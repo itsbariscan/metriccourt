@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 import difflib
 import html as html_lib
@@ -34,7 +34,7 @@ UNKNOWN means MetricCourt could not decide from deterministic evidence. It is no
 Execution samples shown in this report are captured from the run result and verified against the seeded warehouse in CI; the renderer does not re-execute SQL.
 DataHub write-back receipts are reported as recorded by the run result; the renderer does not contact DataHub."""
 
-DEFAULT_REPO_URL = "https://github.com/bcscorp/metriccourt"
+DEFAULT_REPO_URL = "https://github.com/itsbariscan/metriccourt"
 
 _PATTERN_LABELS: dict[str, tuple[str, str]] = {
     Pattern.P1_FILTER.value: ("P1", "Filter difference"),
@@ -148,11 +148,11 @@ def _build_template_context(run_result: RunResult) -> dict[str, Any]:
     canonical_view = {
         "name": canonical_asset.name,
         "asset_id": canonical_asset.asset_id,
-        "datahub_urn": canonical_asset.datahub_urn or "not recorded",
-        "dbt_unique_id": canonical_asset.dbt_unique_id or "not recorded",
-        "sql_path": canonical_asset.sql_path or "not recorded",
-        "owner": metric.owner or "not recorded",
-        "grain": metric.grain or "not recorded",
+        "datahub_urn": canonical_asset.datahub_urn or "",
+        "dbt_unique_id": canonical_asset.dbt_unique_id or "",
+        "sql_path": canonical_asset.sql_path or "",
+        "owner": metric.owner or "",
+        "grain": metric.grain or "",
         "required_filters": _as_list(metric.required_filter_concepts),
         "source_assets": source_assets,
         "glossary_term_urn": datahub_view["glossary_term_urn"] or "not written",
@@ -208,17 +208,17 @@ def _build_template_context(run_result: RunResult) -> dict[str, Any]:
         "court_css": _read_court_css(),
         "run_id": run_result.run_id,
         "generated_at": _format_datetime(run_result.generated_at),
+        "generated_at_display": _format_datetime_display(run_result.generated_at),
         "metric": {
             "name": metric.name,
-            "owner": metric.owner or "not recorded",
+            "owner": metric.owner or "",
         },
         "docket": {
             "mode": _meta_lookup(run_result, "mode", "run_mode") or "deterministic",
             "llm": "on" if run_result.llm_used else "off",
             "datahub_url": _meta_lookup(run_result, "datahub_url", "datahub_base_url", "datahub_server")
-            or "not recorded",
-            "manifest_path": _meta_lookup(run_result, "manifest_path", "dbt_manifest_path")
-            or "not recorded",
+            or "",
+            "manifest_path": _meta_lookup(run_result, "manifest_path", "dbt_manifest_path") or "",
         },
         "summary": {
             "status_cards": status_cards,
@@ -279,9 +279,9 @@ def _asset_verdict_view(
         "id": f"asset-{index}-{_slug(verdict.asset.asset_id or verdict.asset.name)}",
         "name": verdict.asset.name,
         "asset_id": verdict.asset.asset_id,
-        "urn": verdict.asset.datahub_urn or "not recorded",
-        "dbt_unique_id": verdict.asset.dbt_unique_id or "not recorded",
-        "sql_path": verdict.asset.sql_path or "not recorded",
+        "urn": verdict.asset.datahub_urn or "",
+        "dbt_unique_id": verdict.asset.dbt_unique_id or "",
+        "sql_path": verdict.asset.sql_path or "",
         "status": status,
         "status_label": status.upper(),
         "reason_codes": sorted(reason_code_counts),
@@ -319,6 +319,7 @@ def _finding_view(
         "severity": finding.severity,
         "confidence": finding.confidence,
         "deterministic_summary": finding.deterministic_summary,
+        "deterministic_summary_html": _inline_code(finding.deterministic_summary),
         "narration": finding.narration,
         "canonical_fragment_html": _highlight_diff_fragment(canonical_fragment, candidate_fragment),
         "candidate_fragment_html": _highlight_diff_fragment(candidate_fragment, canonical_fragment),
@@ -531,7 +532,7 @@ def _highlight_diff_fragment(text: str | None, peer: str | None) -> Markup:
 def _highlight_substring(source: str | None, fragment: str | None) -> Markup:
     source = source or ""
     if not source:
-        return Markup('<span class="not-present">not recorded</span>')
+        return Markup('<span class="not-present">not present</span>')
 
     if not fragment:
         return _escape_pre(source)
@@ -573,6 +574,17 @@ def _highlight_substring(source: str | None, fragment: str | None) -> Markup:
 
 def _escape_pre(text: str | None) -> Markup:
     return Markup(html_lib.escape(text or ""))
+
+
+def _inline_code(text: str | None) -> Markup:
+    """Render the rule engines' `backticked` SQL spans as real code.
+
+    The diff engine writes its claims in light markdown ("Candidate is missing
+    the canonical filter `x = 1`"). Printing those backticks literally is the
+    tell that nobody looked at the rendered page.
+    """
+    escaped = html_lib.escape(text or "")
+    return Markup(re.sub(r"`([^`]+)`", r"<code>\1</code>", escaped))
 
 
 def _markdownish_to_html(markdown: str | None) -> Markup:
@@ -721,8 +733,13 @@ def _format_cell(value: Any) -> str:
 
 
 def _format_line_range(lines: tuple[int, int] | None) -> str:
+    """Human line reference, or "" when the fragment has no location.
+
+    Empty on purpose: the template omits the parenthetical entirely rather than
+    printing a placeholder next to every absent fragment.
+    """
     if not lines:
-        return "not recorded"
+        return ""
     start, end = lines
     if start == end:
         return f"line {start}"
@@ -730,7 +747,14 @@ def _format_line_range(lines: tuple[int, int] | None) -> str:
 
 
 def _format_datetime(value: datetime) -> str:
+    """Machine-precise stamp — goes in the <time datetime="…"> attribute."""
     return value.isoformat()
+
+
+def _format_datetime_display(value: datetime) -> str:
+    """Reading stamp for the docket line: minutes, not microseconds."""
+    stamped = value.strftime("%Y-%m-%d %H:%M")
+    return f"{stamped} UTC" if value.utcoffset() in (None, timedelta(0)) else stamped
 
 
 def _tool_versions() -> list[dict[str, str]]:
