@@ -25,88 +25,56 @@ Agents That Do Real Work
 ## Field 4 — Description (main body)
 
 ### The problem
-Every data team has the same fight: three dashboards, three "revenue" numbers, and nobody can say
-which is correct without a half-day archaeology dig through SQL. The definitions diverge for boring,
-mechanical reasons — a different filter, a different join grain, a different time window — but that
-cause is invisible in the catalog. DataHub knows the assets *exist*; it doesn't know *which
-definition is canonical* or *why the others disagree*.
+
+Every data team has the same fight. Three dashboards, three "revenue" numbers, and nobody can say which one is correct without spending half a day reading SQL.
+
+The definitions diverge for boring, mechanical reasons: a different filter, a different join grain, a different time window. But that cause is invisible in the catalog. DataHub knows the assets exist. It doesn't know which definition is canonical, or why the others disagree.
 
 ### What it does
-MetricCourt is a metric-reconciliation agent for a dbt + DataHub stack. It:
 
-1. **Finds** every asset computing the same business metric (`revenue`, `active_users`).
-2. **Proves — mechanically — why** they diverge, with a deterministic SQLGlot diff engine that
-   classifies divergence into five named patterns: P1 filter, P2 join grain, P3 time window /
-   timezone, P4 aggregation argument / distinctness, P5 source table. Rules decide; the LLM only
-   narrates, and `--no-llm` turns narration off entirely without changing a single verdict.
-3. **Writes one canonical definition back to DataHub** — a glossary term with a markdown definition,
-   `metric_canonical` / `metric_nonconforming` tags, a sentinel-delimited documentation block, and a
-   `canonical_sql` structured property. Every write is verified by typed read-back.
-4. **Closes the loop:** DataHub's open-source **Analytics Agent** then answers the revenue question
-   *from the metadata MetricCourt wrote*, and its own context-quality score moves.
+MetricCourt reconciles metric definitions in a dbt + DataHub stack.
 
-The verdict ships as a self-contained "courtroom" HTML report: the **charge** (which assets claim the
-metric), the **evidence** (the mechanical diff, fragment by fragment), the **verdict**
-(CONFORMING / DIVERGENT / UNKNOWN), and the **sentence** (what got written back to DataHub).
-UNKNOWN is a first-class outcome — an honest "the AST can't decide this," never a guess.
+It finds every asset computing the same business metric. It parses each one's compiled SQL with SQLGlot and diffs it against the canonical definition across five deterministic patterns: filter, join grain, time window, aggregation, and source table. Rules decide the verdict. The language model only writes the prose, and `--no-llm` turns it off without changing a single result.
 
-### How we built it — verified milestones
-- ✅ **Write path proven end-to-end** against the OSS DataHub quickstart. Glossary-term create +
-  definition, tag create + **merge-safe** attach (a pre-seeded tag survives our write), idempotent
-  sentinel description blocks, term attach, and structured properties on both dataset and glossary
-  term — all round-trip on read-back (`docs/writepath_spike.md`). The strategy is a deliberate
-  hybrid: DataHub **SDK v2** read-modify-write where merge semantics matter, classic
-  `emit_mcp` for entities the SDK has no class for.
-- ✅ **Agent loop closed and measured, 8 runs across two DataHub versions**
-  (`docs/agent_loop.md`, `docs/agent_loop_aug10.md`). Protocol per run: reset the catalog to messy,
-  ask in a fresh conversation (**before**), run MetricCourt with `--write-back`, ask the same
-  question in another fresh conversation (**after**). Result: **8 of 8 after-runs select the
-  canonical `fct_revenue` and cite the glossary definition in the answer text** — 5/5 on quickstart
-  `v1.5.0.6`, 3/3 on `v1.7.0` — and reject the decoys by their `metric_nonconforming` tag.
-  The agent's own context-quality score rises with the write-back (after-runs measured 4–5), but we
-  deliberately do **not** headline it: measured across identical resets the before-score ranged
-  2–5, so the honest signal is the agent's written reason and its citation, not a bare number.
-- ✅ **Deterministic diff engine** over 12 dbt mart models (2 metrics × 5 planted patterns + 2
-  canonicals) on a live Postgres 16 warehouse with hand-verified seed numbers. **168 unit tests**
-  green, layer boundaries enforced by import-linter, full `scripts/e2e_demo.sh` runs cold from an
-  empty Docker to an open verdict report.
-- ✅ **Pointed at real repositories.** 6 public dbt codebases scanned static-AST-only: GitLab's
-  data team (2709 models → 236 metric candidates → 20 clusters → 11 auto-triaged → **2 confirmed**
-  after hand-reading), plus Tuva Health, Velir/dbt-ga4, snowplow-unified, Fivetran dbt_stripe and
-  dbt_netsuite (**13 further confirmed divergences**). Full write-ups in `realworld/findings/`.
+Verdicts are CONFORMING, DIVERGENT, or UNKNOWN. UNKNOWN is a real outcome, not a fallback. It means the AST couldn't decide, and we'd rather say that than guess.
+
+Then it writes one canonical definition back into DataHub: a glossary term with a markdown definition, `metric_canonical` and `metric_nonconforming` tags, a documentation block, and a `canonical_sql` structured property. Every write is verified by reading it back.
+
+Finally, DataHub's own Analytics Agent answers the revenue question from that definition instead of guessing from a tag.
+
+The output is a self-contained HTML report: which assets claim the metric, the mechanical evidence fragment by fragment, the verdict, and a receipt of what got written back.
+
+### How we built it
+
+The write path is proven end to end against the OSS quickstart. Glossary term creation, merge-safe tag attachment (a pre-seeded tag survives our write), idempotent documentation blocks, and structured properties on both dataset and glossary term all round-trip on read-back. The strategy is a hybrid because it had to be: SDK v2 where merge semantics matter, the classic emitter for entities the SDK has no class for.
+
+The agent loop is closed and measured across 8 runs on two DataHub versions. Each run resets the catalog, asks in a fresh conversation, runs MetricCourt with write-back, then asks again in another fresh conversation. All 8 after-runs selected the canonical `fct_revenue` and cited the glossary definition in their answer text. We don't headline the quality score, because measured across identical resets it ranged from 2 to 5. The behaviour is stable. The number isn't.
+
+The diff engine runs over 12 dbt mart models on a live Postgres warehouse with hand-verified seed numbers. 168 unit tests, 24 live integration tests, layer boundaries enforced by import-linter, and a one-shot script that goes from empty Docker to an open report.
+
+We also pointed it at 6 public dbt repositories. GitLab's data team: 2709 models, 236 metric candidates, 20 clusters, 11 auto-triaged, 2 confirmed after hand-reading. Plus 13 more confirmed divergences across Tuva Health, dbt-ga4, snowplow-unified, dbt_stripe and dbt_netsuite.
 
 ### Challenges we ran into
-- **No single DataHub write surface is sufficient.** SDK v2 ships entity classes for datasets and
-  tags but not for glossary terms or structured properties; the classic emitter can create those but
-  overwrites whole aspects. The hybrid gets merge semantics where it matters and falls back where
-  it must.
-- **The Analytics Agent silently loads zero catalog tools when the GMS token is empty** — the
-  quickstart's no-auth default. Fix: a non-empty dummy token, ignored server-side. Without it the
-  agent answers fluently and grounds in nothing.
-- **Our own measurement nearly lied to us.** A *dead* conversation still returns a plausible
-  `{"score": 3, "reason": "No context lookups yet"}`, and a whole-transcript "did it mention the
-  term?" check always passes because tool-call JSON embeds the term URN. Both traps produce a clean
-  green run that proves nothing. We rewrote the harness to score only the final answer text and to
-  fail loudly on `ERROR` events — and then reported the noisy result honestly (see below).
+
+No single DataHub write surface was enough. SDK v2 ships entity classes for datasets and tags but not for glossary terms or structured properties. The classic emitter can create those, but it overwrites whole aspects.
+
+The Analytics Agent silently loads zero catalog tools when the GMS token is empty, which is the quickstart's no-auth default. It answers fluently and grounds in nothing. That cost us hours.
+
+Our own measurement nearly lied to us. A dead conversation still returns a plausible score of 3 with the reason "No context lookups yet". And a whole-transcript check for "did it mention the term?" always passes, because the tool-call JSON contains the term URN. Both produce a clean green run that proves nothing. We rewrote the harness to score only the final answer text.
 
 ### What we learned
-Determinism is what made this demo defensible: because the AST rules decide and the LLM only
-narrates, every verdict on screen can be re-derived by anyone who clones the repo. The measurement
-was harder than the build — our first "green" agent-loop numbers came from conversations that had
-died, and the honest fix cost a day. And an LLM's self-reported quality score is a noisy instrument:
-re-running the identical loop after a DataHub version bump moved the numbers (before 2–5, after 4–5)
-while the behaviour we actually care about — selecting the canonical asset and citing the written
-definition — held on every single run. We report the behaviour, not the number.
+
+Determinism is what made this defensible. Because the rules decide and the model only narrates, every verdict on screen can be re-derived by anyone who clones the repo.
+
+The measurement was harder than the build. Our first green numbers came from conversations that had already died. And when we re-ran the identical loop after a DataHub version bump, the scores moved while the behaviour we actually care about held on every run. So we report the behaviour.
 
 ### What's next
-- Close the auto-detection gap the real-repo scans exposed: on GitLab the clusterer surfaced the
-  divergences for triage, but across the five round-2 repos it auto-surfaced **0 of 13** findings
-  that hand-reading confirmed. Clustering by name-token + shared lineage is too weak for real
-  warehouses; column-level lineage and semantic grain inference are the next lever.
-- Adopt DataHub's own `showcase-ecommerce` datapack as a second corpus — its four Tableau
-  custom-SQL revenue sheets are a genuine P1+P2+P4 divergence set with a published answer key.
-- Upstream contribution: a `metric-reconcile` skill for `datahub-skills` (no metric-reconciliation
-  skill exists there today) and an RFC for a first-class MetricDefinition aspect.
+
+Close the detection gap the real-repo scans exposed. On GitLab our clusterer surfaced the divergences for triage, but across the five round-2 repos it auto-surfaced 0 of the 13 findings that hand-reading confirmed. Clustering by name token and shared lineage is too weak for real warehouses. Column-level lineage and semantic grain inference are the next lever.
+
+Adopt DataHub's `showcase-ecommerce` datapack as a second corpus. Its four Tableau custom-SQL revenue sheets are a genuine divergence set with a published answer key.
+
+Upstream: a `metric-reconcile` skill for `datahub-skills`, and an RFC for a first-class MetricDefinition aspect.
 
 ## Field 5 — How did you use DataHub?
 
